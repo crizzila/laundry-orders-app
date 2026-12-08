@@ -12,7 +12,7 @@ Depois da entrega da ADO 3, o app foi testado no Expo Go e no celular. A primeir
 | 6 | Clientes com histórico | Clientes, Cliente | `screens/ClientsScreen.js`, `screens/ClientDetailsScreen.js` |
 | 7 | Balcão ou coleta e entrega, com endereço e taxa | Formulário, Detalhe, Card | `constants/payment.js` (`DELIVERY_TYPES`), `components/SegmentedControl.js` |
 | 8 | Orçamentos em PDF no modelo da LavaSec, enviados pelo WhatsApp | Orçamentos, Orçamento, Novo orçamento | `screens/Quote*.js`, `utils/quote-html.js`, `utils/quote-pdf.js`, `storage/quote-storage.js` |
-| 9 | Categorias e serviços personalizados, e serviço avulso | Catálogo de serviços, janela de serviços, A LavaSec | `screens/CatalogScreen.js`, `components/ServiceForm.js`, `storage/catalog-storage.js`, `hooks/useCatalog.js` |
+| 9 | Categorias e serviços personalizados, e serviço avulso | Catálogo de serviços, janela de serviços, A LavaSec | `screens/CatalogScreen.js`, `components/ServiceForm.js`, `storage/catalog-storage.js`, `hooks/use-catalog.js` |
 | 10 | Detalhes de cada item (cor, marca, modelo, tamanho) | Formulário, Detalhe, Card, busca | `components/ItemDetailsEditor.js`, `utils/item-details.js` |
 | 11 | Chave Pix para copiar, com mensagem pronta | A LavaSec, Detalhe do pedido | `components/PixCard.js`, `utils/pix.js` |
 | 12 | Fotos das peças pela câmera ou galeria (opcional) | Formulário, Detalhe, Card | `components/ItemPhotos.js`, `components/PhotoViewer.js`, `storage/photo-storage.js` |

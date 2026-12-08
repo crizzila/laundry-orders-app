@@ -164,7 +164,7 @@ src/
     lavasec-info.js         endereço, Instagram, WhatsApp, Pix, horário e link do mapa
     logo-base64.js          logo embutida no PDF do orçamento
   hooks/
-    useCatalog.js           catálogo fixo + personalizado
+    use-catalog.js          catálogo fixo + personalizado
   navigation/
     AppNavigator.js         stack + abas
   screens/
@@ -180,8 +180,9 @@ src/
     StatsScreen.js          resumo (tela livre)
     AboutScreen.js          página da LavaSec (tela livre)
   storage/
-    order-storage.js        pedidos no AsyncStorage (com migração da versão 1)
-    quote-storage.js        orçamentos no AsyncStorage
+    storage-client.js       único arquivo que importa o AsyncStorage (chaves, readJson e writeJson)
+    order-storage.js        pedidos (com migração das versões anteriores)
+    quote-storage.js        orçamentos
     catalog-storage.js      categorias e serviços criados no app
     photo-storage.js        câmera, galeria e pasta de fotos dos pedidos
   theme/
@@ -209,7 +210,7 @@ Os dados são salvos com `@react-native-async-storage/async-storage`, em JSON, e
 | `@laundry-orders:quotes` | orçamentos | [`src/storage/quote-storage.js`](src/storage/quote-storage.js) |
 | `@laundry-orders:catalog` | categorias e serviços personalizados | [`src/storage/catalog-storage.js`](src/storage/catalog-storage.js) |
 
-As telas só chamam as funções desses arquivos:
+**Todo acesso ao AsyncStorage fica em um único arquivo**, [`src/storage/storage-client.js`](src/storage/storage-client.js). Ele reúne as três chaves e duas funções: `readJson(key, fallback)`, que lê e converte o JSON, e `writeJson(key, value)`, que grava. Os arquivos de pedidos, orçamentos e catálogo usam só essas duas funções, e as telas só chamam as funções desses arquivos:
 
 | Função | O que faz |
 | --- | --- |
@@ -281,11 +282,15 @@ ESCUDELARIO, B.; PINHO, D. **React Native**: desenvolvimento de aplicativos mobi
 
 EXPO. **Build APKs for Android Emulators and devices**. Disponível em: https://docs.expo.dev/build-reference/apk/. Acesso em: 8 dez. 2026.
 
+EXPO. **ImagePicker**. Disponível em: https://docs.expo.dev/versions/latest/sdk/imagepicker/. Acesso em: 8 dez. 2026.
+
+EXPO. **Print**. Disponível em: https://docs.expo.dev/versions/latest/sdk/print/. Acesso em: 8 dez. 2026.
+
 REACT NATIVE. **FlatList**. Disponível em: https://reactnative.dev/docs/flatlist. Acesso em: 8 dez. 2026.
 
-REACT NAVIGATION. **Passing parameters to routes**. Disponível em: https://reactnavigation.org/docs/params. Acesso em: 8 dez. 2026.
-
 REACT NATIVE ASYNC STORAGE. **Usage**. Disponível em: https://react-native-async-storage.github.io/async-storage/docs/usage. Acesso em: 8 dez. 2026.
+
+REACT NAVIGATION. **Passing parameters to routes**. Disponível em: https://reactnavigation.org/docs/params. Acesso em: 8 dez. 2026.
 
 ## Declaração de uso de IA
 
@@ -309,6 +314,50 @@ Arquivos impactados: src/storage/order-storage.js, src/screens/
 ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
 Finalidade: configuração do app.json e do eas.json e redação dos relatórios e deste README.
 Arquivos impactados: app.json, eas.json, assets/, docs/ado-2.md, docs/ado-3.md, README.md
+
+ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
+Finalidade: dúvidas sobre Git e GitHub ao publicar o repositório: por que os commits não apareciam vinculados ao perfil do autor (o GitHub vincula pelo e-mail, não pelo nome), o que significam as datas dos commits e onde fica o código de login do GitHub CLI.
+Arquivos impactados: nenhum arquivo do app (configuração do Git e histórico do repositório)
+
+ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
+Finalidade: apoio na implementação das melhorias da versão 2, definidas pelo autor depois de testar o app no celular e achar a primeira versão limitada para o balcão: catálogo com categorias, pedidos com vários itens, pagamento, coleta e entrega, aviso ao cliente no WhatsApp e aba Clientes. O autor definiu as regras, corrigiu o link do mapa e validou cada tela no Expo Go.
+Arquivos impactados: src/constants/, src/components/, src/screens/, src/storage/order-storage.js, src/utils/
+
+ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
+Finalidade: adaptação, para dentro do app, do modelo de orçamento em PDF que o autor já usava com os clientes da LavaSec, mantendo o layout original e acrescentando o envio pelo WhatsApp e a conversão do orçamento aprovado em pedido.
+Arquivos impactados: src/utils/quote-html.js, src/utils/quote-pdf.js, src/storage/quote-storage.js, src/screens/QuotesScreen.js, src/screens/QuoteFormScreen.js, src/screens/QuoteDetailsScreen.js
+
+ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
+Finalidade: apoio na implementação das funções propostas pelo autor a partir da rotina da lavanderia: categorias e serviços personalizados, serviço avulso, detalhes por item (cor, marca, modelo e tamanho), cartão para copiar a chave Pix e fotos das peças pela câmera ou galeria. O autor descreveu cada necessidade, forneceu os dados da loja (WhatsApp, horário e chave Pix) e testou as funções no celular.
+Arquivos impactados: src/screens/CatalogScreen.js, src/components/, src/storage/catalog-storage.js, src/storage/photo-storage.js, src/hooks/use-catalog.js, src/utils/item-details.js, src/utils/pix.js
+
+ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
+Finalidade: dúvida sobre usar JavaScript ou TypeScript; o autor conferiu no enunciado que o projeto deve usar o template blank em JavaScript. Em seguida, revisão do projeto em relação ao enunciado: todo acesso ao AsyncStorage em um único arquivo, nomes de arquivos em kebab-case e áreas de toque mínimas.
+Arquivos impactados: src/storage/storage-client.js, src/storage/, src/hooks/use-catalog.js, src/components/
+
+ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial generativa.
+Finalidade: redação da documentação da evolução do projeto, dos novos diagramas e wireframes e da atualização deste README, a partir das decisões e dos testes do autor.
+Arquivos impactados: docs/, README.md
+
+GOOGLE. Gemini. Ferramenta de inteligência artificial generativa.
+Finalidade: esclarecimento de dúvidas conceituais durante o desenvolvimento: diferença entre testar o app no Expo Go e instalar o APK gerado pelo EAS Build, e papel do perfil "preview" no eas.json.
+Arquivos impactados: eas.json, app.json
+
+GOOGLE. Gemini. Ferramenta de inteligência artificial generativa.
+Finalidade: dúvida sobre por que a lista não mostrava o pedido atualizado ao voltar do formulário, e sobre recarregar os dados com useEffect e o evento de foco da navegação.
+Arquivos impactados: src/screens/HomeScreen.js, src/screens/OrderDetailsScreen.js
+
+GOOGLE. Gemini. Ferramenta de inteligência artificial generativa.
+Finalidade: dúvida sobre como o AsyncStorage guarda os dados (pares de chave e valor em texto) e por que os objetos precisam passar por JSON.stringify e JSON.parse.
+Arquivos impactados: src/storage/storage-client.js
 ```
 
-Ficaram a cargo do autor: a escolha do tema e das regras de negócio da lavanderia, a identidade visual (logo, cores e fontes da LavaSec), a revisão do código gerado, os testes no celular, a geração do APK e a publicação do repositório.
+Ficaram a cargo do autor:
+
+- **Tema e regras do negócio:** a escolha do tema e das regras de negócio da lavanderia.
+- **Identidade visual:** logo, cores e fontes da LavaSec, além do modelo de orçamento em PDF que deu origem à função de orçamentos.
+- **Melhorias da versão 2 em diante:** a definição de cada uma a partir do uso real no balcão, como a falta de categorias, os detalhes das peças, a chave Pix e as fotos.
+- **Dados da loja:** WhatsApp, horário de funcionamento, chave Pix e o link da página no Google Maps.
+- **Revisão e testes:** a revisão do código gerado e os testes de cada versão no Expo Go e no celular.
+- **Decisões de projeto:** por exemplo, manter JavaScript conforme o enunciado.
+- **Publicação e entrega:** a publicação do repositório, a geração do APK e a apresentação.

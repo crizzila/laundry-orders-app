@@ -2,11 +2,13 @@
 
 O app guarda dois tipos de registro no AsyncStorage, cada um em sua chave:
 
-| Chave | Conteúdo | Arquivo que acessa |
+| Chave | Conteúdo | Funções em |
 | --- | --- | --- |
 | `@laundry-orders:orders` | array de **pedidos** (ordens de serviço) | `src/storage/order-storage.js` |
 | `@laundry-orders:quotes` | array de **orçamentos** | `src/storage/quote-storage.js` |
 | `@laundry-orders:catalog` | **categorias e serviços personalizados** | `src/storage/catalog-storage.js` |
+
+O AsyncStorage é importado em um único arquivo, `src/storage/storage-client.js`, que reúne as chaves (`STORAGE_KEYS`) e as funções `readJson` e `writeJson`. Os três arquivos acima usam só essas funções, e as telas usam só as funções deles.
 
 **Clientes** não têm uma chave própria. A tela Clientes monta a lista a partir dos pedidos, agrupando pelo telefone (`buildClients` em `src/utils/order-helpers.js`). Assim não existe cadastro duplicado para manter em dia.
 

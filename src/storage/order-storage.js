@@ -1,10 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { getService } from '../constants/services';
+import { STORAGE_KEYS, readJson, writeJson } from './storage-client';
 
-// Os arquivos da pasta storage/ são os únicos que acessam o AsyncStorage.
-// As telas só chamam estas funções.
-const STORAGE_KEY = '@laundry-orders:orders';
+// As telas só chamam estas funções. O AsyncStorage em si é acessado
+// apenas em storage-client.js.
+const STORAGE_KEY = STORAGE_KEYS.ORDERS;
 
 // A versão 1 do app guardava um único serviço por pedido (serviceType + quantity).
 // A versão 2 guarda uma lista de itens, além de pagamento e entrega.
@@ -51,13 +50,12 @@ export function normalizeOrder(order) {
 }
 
 export async function getOrders() {
-  const json = await AsyncStorage.getItem(STORAGE_KEY);
-  const orders = json ? JSON.parse(json) : [];
+  const orders = await readJson(STORAGE_KEY, []);
   return orders.map(normalizeOrder);
 }
 
 export async function saveOrders(orders) {
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+  await writeJson(STORAGE_KEY, orders);
 }
 
 export async function getOrderById(orderId) {

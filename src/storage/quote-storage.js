@@ -1,15 +1,14 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { STORAGE_KEYS, readJson, writeJson } from './storage-client';
 
 // Orçamentos ficam em uma chave separada dos pedidos.
-const STORAGE_KEY = '@laundry-orders:quotes';
+const STORAGE_KEY = STORAGE_KEYS.QUOTES;
 
 export async function getQuotes() {
-  const json = await AsyncStorage.getItem(STORAGE_KEY);
-  return json ? JSON.parse(json) : [];
+  return readJson(STORAGE_KEY, []);
 }
 
 async function saveQuotes(quotes) {
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
+  await writeJson(STORAGE_KEY, quotes);
 }
 
 export async function getQuoteById(quoteId) {

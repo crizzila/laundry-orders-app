@@ -1,8 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { STORAGE_KEYS, readJson, writeJson } from './storage-client';
 
 // Categorias e serviços criados pelo atendente. O catálogo fixo fica em
 // constants/services.js; aqui ficam só os acréscimos, salvos no aparelho.
-const STORAGE_KEY = '@laundry-orders:catalog';
+const STORAGE_KEY = STORAGE_KEYS.CATALOG;
 
 const EMPTY_CATALOG = { categories: [], services: [] };
 
@@ -11,14 +11,12 @@ function newKey(prefix) {
 }
 
 export async function getCustomCatalog() {
-  const json = await AsyncStorage.getItem(STORAGE_KEY);
-  if (!json) return EMPTY_CATALOG;
-  const data = JSON.parse(json);
+  const data = await readJson(STORAGE_KEY, EMPTY_CATALOG);
   return { categories: data.categories || [], services: data.services || [] };
 }
 
 async function saveCustomCatalog(catalog) {
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+  await writeJson(STORAGE_KEY, catalog);
 }
 
 export async function createCategory({ label, icon }) {

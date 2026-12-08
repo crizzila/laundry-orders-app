@@ -265,7 +265,7 @@ export default function QuoteFormScreen({ route, navigation }) {
                 maxLength={80}
                 style={styles.serviceInput}
               />
-              <Pressable onPress={() => removeService(index)} accessibilityRole="button" accessibilityLabel={`Remover serviço ${index + 1}`} hitSlop={8}>
+              <Pressable onPress={() => removeService(index)} accessibilityRole="button" accessibilityLabel={`Remover serviço ${index + 1}`} hitSlop={12}>
                 <MaterialCommunityIcons name="close" size={20} color={colors.inkMuted} />
               </Pressable>
             </View>

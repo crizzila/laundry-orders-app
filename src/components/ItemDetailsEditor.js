@@ -58,10 +58,10 @@ export default function ItemDetailsEditor({ item, itemQuantity, details = [], on
           <View key={detail.id} style={styles.detailRow}>
             {countsUnits ? <Text style={styles.qtyBadge}>{detail.quantity}×</Text> : null}
             <Text style={styles.detailText}>{formatDetail(detail)}</Text>
-            <Pressable onPress={() => startEdit(detail)} accessibilityRole="button" accessibilityLabel="Editar detalhe" hitSlop={8}>
+            <Pressable onPress={() => startEdit(detail)} accessibilityRole="button" accessibilityLabel="Editar detalhe" hitSlop={13}>
               <MaterialCommunityIcons name="pencil-outline" size={18} color={colors.brandDeep} />
             </Pressable>
-            <Pressable onPress={() => removeDetail(detail.id)} accessibilityRole="button" accessibilityLabel="Remover detalhe" hitSlop={8}>
+            <Pressable onPress={() => removeDetail(detail.id)} accessibilityRole="button" accessibilityLabel="Remover detalhe" hitSlop={13}>
               <MaterialCommunityIcons name="close" size={18} color={colors.danger} />
             </Pressable>
           </View>
@@ -74,11 +74,11 @@ export default function ItemDetailsEditor({ item, itemQuantity, details = [], on
             <View style={styles.qtyRow}>
               <Text style={styles.fieldLabel}>Vale para quantos {item.unitPlural}?</Text>
               <View style={styles.stepper}>
-                <Pressable onPress={() => stepQuantity(-1)} accessibilityRole="button" accessibilityLabel="Diminuir" style={styles.stepButton}>
+                <Pressable onPress={() => stepQuantity(-1)} accessibilityRole="button" accessibilityLabel="Diminuir" hitSlop={5} style={styles.stepButton}>
                   <MaterialCommunityIcons name="minus" size={16} color={colors.brandDeep} />
                 </Pressable>
                 <Text style={styles.stepValue}>{draft.quantity}</Text>
-                <Pressable onPress={() => stepQuantity(1)} accessibilityRole="button" accessibilityLabel="Aumentar" style={styles.stepButton}>
+                <Pressable onPress={() => stepQuantity(1)} accessibilityRole="button" accessibilityLabel="Aumentar" hitSlop={5} style={styles.stepButton}>
                   <MaterialCommunityIcons name="plus" size={16} color={colors.brandDeep} />
                 </Pressable>
               </View>

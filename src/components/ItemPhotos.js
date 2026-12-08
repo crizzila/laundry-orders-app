@@ -71,7 +71,7 @@ export default function ItemPhotos({ item, photos = [], onChange }) {
                   onPress={() => removePhoto(photo.id)}
                   accessibilityRole="button"
                   accessibilityLabel={`Remover foto ${index + 1}`}
-                  hitSlop={6}
+                  hitSlop={11}
                   style={styles.removeBadge}
                 >
                   <MaterialCommunityIcons name="close" size={14} color={colors.white} />

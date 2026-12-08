@@ -17,7 +17,7 @@ export default function QuoteItemEditor({ item, index, error, onChange, onRemove
     <View style={[styles.card, error && styles.cardError]}>
       <View style={styles.header}>
         <Text style={styles.number}>Item {index + 1}</Text>
-        <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remover item ${index + 1}`} hitSlop={8}>
+        <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remover item ${index + 1}`} hitSlop={12}>
           <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.danger} />
         </Pressable>
       </View>

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import PrimaryButton from '../components/PrimaryButton';
@@ -6,7 +7,13 @@ import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 
-export default function OrderFormScreen() {
+export default function OrderFormScreen({ route, navigation }) {
+  const orderId = route.params?.orderId;
+
+  useLayoutEffect(() => {
+    navigation.setOptions({ title: orderId ? 'Editar pedido' : 'Novo pedido' });
+  }, [navigation, orderId]);
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.label}>Nome do cliente</Text>

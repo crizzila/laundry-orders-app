@@ -11,8 +11,9 @@ import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { formatCurrency, formatOrderCode, formatPhone, isoDateToBr } from '../utils/format';
 
-export default function OrderDetailsScreen() {
-  const order = MOCK_ORDERS[0];
+export default function OrderDetailsScreen({ route, navigation }) {
+  const { orderId } = route.params;
+  const order = MOCK_ORDERS.find((item) => item.id === orderId) || MOCK_ORDERS[0];
   const service = getService(order.serviceType);
 
   return (
@@ -31,7 +32,7 @@ export default function OrderDetailsScreen() {
         <InfoRow icon="cash" label="Valor" value={formatCurrency(order.totalPrice)} isLast />
       </View>
 
-      <PrimaryButton title="Editar pedido" icon="pencil-outline" variant="secondary" onPress={() => {}} />
+      <PrimaryButton title="Editar pedido" icon="pencil-outline" variant="secondary" onPress={() => navigation.navigate('OrderForm', { orderId })} />
       <PrimaryButton title="Excluir pedido" icon="trash-can-outline" variant="danger" onPress={() => {}} />
     </ScrollView>
   );

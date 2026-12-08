@@ -7,8 +7,9 @@ import InfoRow from '../components/InfoRow';
 import PrimaryButton from '../components/PrimaryButton';
 import StatusBadge from '../components/StatusBadge';
 import StatusTimeline from '../components/StatusTimeline';
+import { getNextStatus } from '../constants/order-status';
 import { getService, getUnitLabel } from '../constants/services';
-import { getOrderById } from '../storage/order-storage';
+import { deleteOrder, getOrderById, updateOrder } from '../storage/order-storage';
 import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
@@ -18,6 +19,7 @@ export default function OrderDetailsScreen({ route, navigation }) {
   const { orderId } = route.params;
   const [order, setOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   async function loadOrder() {
     try {
@@ -34,6 +36,39 @@ export default function OrderDetailsScreen({ route, navigation }) {
     const unsubscribe = navigation.addListener('focus', loadOrder);
     return unsubscribe;
   }, [navigation, orderId]);
+
+  async function handleAdvanceStatus() {
+    const nextStatus = getNextStatus(order.status);
+    if (!nextStatus) return;
+    try {
+      setIsUpdating(true);
+      setOrder(await updateOrder(orderId, { status: nextStatus.key }));
+    } catch (error) {
+      Alert.alert('Erro ao atualizar', 'Não foi possível mudar o status. Tente novamente.');
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
+  async function confirmDelete() {
+    try {
+      await deleteOrder(orderId);
+      navigation.goBack();
+    } catch (error) {
+      Alert.alert('Erro ao excluir', 'Não foi possível excluir o pedido. Tente novamente.');
+    }
+  }
+
+  function handleDelete() {
+    Alert.alert(
+      'Excluir pedido?',
+      `O pedido ${formatOrderCode(order.code)} de ${order.customerName} será apagado deste aparelho.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Excluir', style: 'destructive', onPress: confirmDelete },
+      ]
+    );
+  }
 
   if (isLoading) {
     return (
@@ -53,6 +88,7 @@ export default function OrderDetailsScreen({ route, navigation }) {
 
   const service = getService(order.serviceType);
   const dueDate = describeDueDate(order.dueDate);
+  const nextStatus = getNextStatus(order.status);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -102,12 +138,35 @@ export default function OrderDetailsScreen({ route, navigation }) {
       </View>
 
       <View style={styles.actions}>
-        <PrimaryButton
-          title="Editar pedido"
-          icon="pencil-outline"
-          variant="secondary"
-          onPress={() => navigation.navigate('OrderForm', { orderId })}
-        />
+        {nextStatus ? (
+          <PrimaryButton
+            title={isUpdating ? 'Atualizando...' : `Avançar para "${nextStatus.label}"`}
+            icon={nextStatus.icon}
+            onPress={handleAdvanceStatus}
+            disabled={isUpdating}
+          />
+        ) : (
+          <View style={styles.doneBanner}>
+            <MaterialCommunityIcons name="check-all" size={20} color={colors.brandDeep} />
+            <Text style={styles.doneText}>Pedido entregue ao cliente</Text>
+          </View>
+        )}
+        <View style={styles.actionRow}>
+          <PrimaryButton
+            title="Editar"
+            icon="pencil-outline"
+            variant="secondary"
+            style={styles.actionHalf}
+            onPress={() => navigation.navigate('OrderForm', { orderId })}
+          />
+          <PrimaryButton
+            title="Excluir"
+            icon="trash-can-outline"
+            variant="danger"
+            style={styles.actionHalf}
+            onPress={handleDelete}
+          />
+        </View>
       </View>
     </ScrollView>
   );
@@ -216,5 +275,26 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.sm,
     marginTop: spacing.sm,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  actionHalf: {
+    flex: 1,
+  },
+  doneBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: 52,
+    borderRadius: radius.md,
+    backgroundColor: colors.mint,
+  },
+  doneText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.body,
+    color: colors.brandDeep,
   },
 });

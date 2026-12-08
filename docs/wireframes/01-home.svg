@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif">
+<rect x="1" y="1" width="358" height="738" rx="28" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="34" rx="28" fill="#eee"/><text x="24" y="24" font-size="11" fill="#666">9:41</text>
+<rect x="1" y="35" width="358" height="52" fill="#ddd"/>
+<text x="18" y="68" font-size="16" font-weight="bold" fill="#222">Pedidos</text>
+<rect x="16" y="100" width="328" height="40" rx="20" fill="#f4f4f4" stroke="#999"/><text x="28" y="124.0" font-size="12" fill="#444">Buscar por cliente, telefone ou nº</text>
+<rect x="16" y="150" width="60" height="28" rx="14" fill="#ccc" stroke="#999"/><text x="28" y="168.0" font-size="12" fill="#444">Todos</text>
+<rect x="82" y="150" width="82" height="28" rx="14" fill="#f4f4f4" stroke="#999"/><text x="94" y="168.0" font-size="12" fill="#444">Recebido</text>
+<rect x="170" y="150" width="74" height="28" rx="14" fill="#f4f4f4" stroke="#999"/><text x="182" y="168.0" font-size="12" fill="#444">Lavando</text>
+<rect x="250" y="150" width="94" height="28" rx="14" fill="#f4f4f4" stroke="#999"/><text x="262" y="168.0" font-size="12" fill="#444">Passando...</text>
+<rect x="16" y="192" width="328" height="92" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="222" r="16" fill="#ccc"/>
+<text x="72" y="220" font-size="13" font-weight="bold" fill="#333">Nome do cliente</text>
+<text x="72" y="238" font-size="11" fill="#666">#0001 · Lavar e passar · 12 peças</text>
+<rect x="72" y="250" width="80" height="22" rx="11" fill="#ddd" stroke="#999"/><text x="84" y="265.0" font-size="10" fill="#444">Status</text>
+<text x="330" y="266" font-size="12" text-anchor="end" fill="#333">R$ 00,00</text>
+<rect x="16" y="296" width="328" height="92" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="326" r="16" fill="#ccc"/>
+<text x="72" y="324" font-size="13" font-weight="bold" fill="#333">Nome do cliente</text>
+<text x="72" y="342" font-size="11" fill="#666">#0001 · Lavar e passar · 12 peças</text>
+<rect x="72" y="354" width="80" height="22" rx="11" fill="#ddd" stroke="#999"/><text x="84" y="369.0" font-size="10" fill="#444">Status</text>
+<text x="330" y="370" font-size="12" text-anchor="end" fill="#333">R$ 00,00</text>
+<rect x="16" y="400" width="328" height="92" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="430" r="16" fill="#ccc"/>
+<text x="72" y="428" font-size="13" font-weight="bold" fill="#333">Nome do cliente</text>
+<text x="72" y="446" font-size="11" fill="#666">#0001 · Lavar e passar · 12 peças</text>
+<rect x="72" y="458" width="80" height="22" rx="11" fill="#ddd" stroke="#999"/><text x="84" y="473.0" font-size="10" fill="#444">Status</text>
+<text x="330" y="474" font-size="12" text-anchor="end" fill="#333">R$ 00,00</text>
+<rect x="16" y="504" width="328" height="92" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="534" r="16" fill="#ccc"/>
+<text x="72" y="532" font-size="13" font-weight="bold" fill="#333">Nome do cliente</text>
+<text x="72" y="550" font-size="11" fill="#666">#0001 · Lavar e passar · 12 peças</text>
+<rect x="72" y="562" width="80" height="22" rx="11" fill="#ddd" stroke="#999"/><text x="84" y="577.0" font-size="10" fill="#444">Status</text>
+<text x="330" y="578" font-size="12" text-anchor="end" fill="#333">R$ 00,00</text>
+<circle cx="310" cy="640" r="26" fill="#bbb"/><text x="310" y="647" font-size="22" text-anchor="middle" fill="#fff">+</text>
+<text x="16" y="676" font-size="10" fill="#c0392b">toque no card → Detalhe (orderId)   ·   + → Formulário (sem id)</text>
+<rect x="1" y="680" width="358" height="58" fill="#eee" stroke="#bbb"/>
+<circle cx="60" cy="700" r="8" fill="none" stroke="#666" stroke-width="2"/><text x="60" y="726" font-size="11" text-anchor="middle" fill="#444">Pedidos</text>
+<circle cx="180" cy="700" r="8" fill="none" stroke="#666" stroke-width="2"/><text x="180" y="726" font-size="11" text-anchor="middle" fill="#444">Resumo</text>
+<circle cx="300" cy="700" r="8" fill="none" stroke="#666" stroke-width="2"/><text x="300" y="726" font-size="11" text-anchor="middle" fill="#444">LavaSec</text>
+</svg>

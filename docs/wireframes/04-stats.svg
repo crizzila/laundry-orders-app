@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif">
+<rect x="1" y="1" width="358" height="738" rx="28" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="34" rx="28" fill="#eee"/><text x="24" y="24" font-size="11" fill="#666">9:41</text>
+<rect x="1" y="35" width="358" height="52" fill="#ddd"/>
+<text x="18" y="68" font-size="16" font-weight="bold" fill="#222">Resumo</text>
+<rect x="16" y="100" width="160" height="82" rx="10" fill="#f4f4f4" stroke="#999"/><text x="28" y="145.0" font-size="12" fill="#444">Pedidos ativos</text>
+<rect x="184" y="100" width="160" height="82" rx="10" fill="#f4f4f4" stroke="#999"/><text x="196" y="145.0" font-size="12" fill="#444">Prontos p/ retirar</text>
+<rect x="16" y="192" width="160" height="82" rx="10" fill="#f4f4f4" stroke="#999"/><text x="28" y="237.0" font-size="12" fill="#444">Entregas hoje</text>
+<rect x="184" y="192" width="160" height="82" rx="10" fill="#f4f4f4" stroke="#999"/><text x="196" y="237.0" font-size="12" fill="#444">Faturamento</text>
+<text x="16" y="310" font-size="12" font-weight="bold" fill="#333">Pedidos por status</text>
+<text x="16" y="342" font-size="11" fill="#444">Recebido</text>
+<rect x="100" y="330" width="244" height="16" rx="8" fill="#f4f4f4" stroke="#999"/>
+<rect x="100" y="330" width="60" height="16" rx="8" fill="#bbb" stroke="#999"/>
+<text x="16" y="382" font-size="11" fill="#444">Lavando</text>
+<rect x="100" y="370" width="244" height="16" rx="8" fill="#f4f4f4" stroke="#999"/>
+<rect x="100" y="370" width="90" height="16" rx="8" fill="#bbb" stroke="#999"/>
+<text x="16" y="422" font-size="11" fill="#444">Passando</text>
+<rect x="100" y="410" width="244" height="16" rx="8" fill="#f4f4f4" stroke="#999"/>
+<rect x="100" y="410" width="120" height="16" rx="8" fill="#bbb" stroke="#999"/>
+<text x="16" y="462" font-size="11" fill="#444">Pronto</text>
+<rect x="100" y="450" width="244" height="16" rx="8" fill="#f4f4f4" stroke="#999"/>
+<rect x="100" y="450" width="150" height="16" rx="8" fill="#bbb" stroke="#999"/>
+<text x="16" y="502" font-size="11" fill="#444">Entregue</text>
+<rect x="100" y="490" width="244" height="16" rx="8" fill="#f4f4f4" stroke="#999"/>
+<rect x="100" y="490" width="180" height="16" rx="8" fill="#bbb" stroke="#999"/>
+<text x="16" y="550" font-size="12" font-weight="bold" fill="#333">Serviço mais pedido</text>
+<rect x="16" y="562" width="328" height="60" rx="10" fill="#f4f4f4" stroke="#999"/>
+<rect x="1" y="680" width="358" height="58" fill="#eee" stroke="#bbb"/>
+<circle cx="60" cy="700" r="8" fill="none" stroke="#666" stroke-width="2"/><text x="60" y="726" font-size="11" text-anchor="middle" fill="#444">Pedidos</text>
+<circle cx="180" cy="700" r="8" fill="none" stroke="#666" stroke-width="2"/><text x="180" y="726" font-size="11" text-anchor="middle" fill="#444">Resumo</text>
+<circle cx="300" cy="700" r="8" fill="none" stroke="#666" stroke-width="2"/><text x="300" y="726" font-size="11" text-anchor="middle" fill="#444">LavaSec</text>
+</svg>

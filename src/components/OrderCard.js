@@ -33,7 +33,7 @@ export default function OrderCard({ order, onPress }) {
         </View>
 
         <Text style={styles.meta} numberOfLines={1}>
-          {formatOrderCode(order.code)} · {service.label} · {order.quantity} {getUnitLabel(order.serviceType, order.quantity)}
+          {formatOrderCode(order.code)} · {service.label} · {String(order.quantity).replace('.', ',')} {getUnitLabel(order.serviceType, order.quantity)}
         </Text>
 
         <View style={styles.bottomRow}>

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useIsFocused } from '@react-navigation/native';
 
+import PixCard from '../components/PixCard';
 import PrimaryButton from '../components/PrimaryButton';
 import { LAVASEC_INFO, getOpenStatus, getOpeningHoursRows } from '../constants/lavasec-info';
-import { DELIVERY_FEE, SERVICE_CATEGORIES, getServicesByCategory } from '../constants/services';
+import { DELIVERY_FEE, getServicesByCategory } from '../constants/services';
+import useCatalog from '../hooks/useCatalog';
 import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
@@ -20,8 +23,10 @@ async function openLink(url) {
   }
 }
 
-export default function AboutScreen() {
-  const [openCategory, setOpenCategory] = useState(SERVICE_CATEGORIES[0].key);
+export default function AboutScreen({ navigation }) {
+  const isFocused = useIsFocused();
+  const { categories, services: allServices } = useCatalog(isFocused);
+  const [openCategory, setOpenCategory] = useState(categories[0].key);
   const openStatus = getOpenStatus();
   const hoursRows = getOpeningHoursRows();
 
@@ -90,6 +95,12 @@ export default function AboutScreen() {
         />
       ) : null}
 
+      <Text style={styles.sectionTitle}>Pix da LavaSec</Text>
+      <Text style={styles.sectionHint}>Copie a chave ou a mensagem pronta e cole na conversa do cliente.</Text>
+      <View style={styles.pixWrap}>
+        <PixCard />
+      </View>
+
       <ContactCard
         icon="instagram"
         iconColor={colors.brandDeep}
@@ -100,9 +111,9 @@ export default function AboutScreen() {
 
       <Text style={styles.sectionTitle}>Tabela de preços</Text>
       <View style={styles.card}>
-        {SERVICE_CATEGORIES.map((category, categoryIndex) => {
+        {categories.map((category, categoryIndex) => {
           const isOpen = openCategory === category.key;
-          const services = getServicesByCategory(category.key);
+          const services = getServicesByCategory(category.key, allServices);
           return (
             <View key={category.key} style={categoryIndex > 0 && styles.categoryDivider}>
               <Pressable
@@ -125,7 +136,7 @@ export default function AboutScreen() {
                     <View key={service.key} style={styles.priceRow}>
                       <View style={styles.priceTexts}>
                         <Text style={styles.priceName}>{service.label}</Text>
-                        <Text style={styles.priceDescription}>{service.description}</Text>
+                        {service.description ? <Text style={styles.priceDescription}>{service.description}</Text> : null}
                       </View>
                       <View style={styles.priceValueBox}>
                         <Text style={styles.priceValue}>{formatCurrency(service.price)}</Text>
@@ -137,6 +148,15 @@ export default function AboutScreen() {
             </View>
           );
         })}
+      </View>
+
+      <View style={styles.pixWrap}>
+        <PrimaryButton
+          title="Gerenciar catálogo e categorias"
+          icon="playlist-edit"
+          variant="secondary"
+          onPress={() => navigation.navigate('Catalog')}
+        />
       </View>
 
       <View style={styles.footer}>
@@ -373,6 +393,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: fontSizes.subtitle,
     color: colors.ink,
+  },
+  pixWrap: {
+    marginHorizontal: spacing.lg,
+  },
+  sectionHint: {
+    marginHorizontal: spacing.lg,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.small,
+    color: colors.inkSoft,
+    marginTop: -spacing.sm,
   },
   sectionTitle: {
     marginHorizontal: spacing.lg,

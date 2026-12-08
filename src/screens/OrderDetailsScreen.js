@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import EmptyState from '../components/EmptyState';
 import InfoRow from '../components/InfoRow';
 import PaymentBadge from '../components/PaymentBadge';
+import PixCard from '../components/PixCard';
 import PrimaryButton from '../components/PrimaryButton';
 import StatusBadge from '../components/StatusBadge';
 import StatusTimeline from '../components/StatusTimeline';
@@ -25,6 +26,7 @@ import {
   formatQuantity,
   isoDateToBr,
 } from '../utils/format';
+import { formatDetail } from '../utils/item-details';
 import { buildCustomerMessage } from '../utils/order-helpers';
 
 export default function OrderDetailsScreen({ route, navigation }) {
@@ -95,6 +97,14 @@ export default function OrderDetailsScreen({ route, navigation }) {
   async function handleWhatsApp() {
     try {
       await Linking.openURL(buildWhatsAppUrl(order.customerPhone, buildCustomerMessage(order)));
+    } catch (error) {
+      Alert.alert('WhatsApp indisponível', 'Não foi possível abrir o WhatsApp neste aparelho.');
+    }
+  }
+
+  async function handleSendPix(message) {
+    try {
+      await Linking.openURL(buildWhatsAppUrl(order.customerPhone, message));
     } catch (error) {
       Alert.alert('WhatsApp indisponível', 'Não foi possível abrir o WhatsApp neste aparelho.');
     }
@@ -196,6 +206,15 @@ export default function OrderDetailsScreen({ route, navigation }) {
               <Text style={styles.itemDetail}>
                 {formatQuantity(item.quantity)} {getUnitLabel(item, item.quantity)} × {formatCurrency(item.unitPrice)}
               </Text>
+              {(item.details || []).map((detail) => (
+                <View key={detail.id} style={styles.pieceRow}>
+                  <MaterialCommunityIcons name="tag-outline" size={14} color={colors.brand} />
+                  <Text style={styles.pieceText}>
+                    {!item.decimal && detail.quantity ? <Text style={styles.pieceQty}>{detail.quantity}× </Text> : null}
+                    {formatDetail(detail)}
+                  </Text>
+                </View>
+              ))}
             </View>
             <Text style={styles.itemValue}>{formatCurrency(calculateItemSubtotal(item))}</Text>
           </View>
@@ -260,6 +279,8 @@ export default function OrderDetailsScreen({ route, navigation }) {
           </View>
         )}
       </View>
+
+      {!isPaid ? <PixCard order={order} compact onSendWhatsApp={handleSendPix} /> : null}
 
       <View style={styles.actions}>
         {nextStatus ? (
@@ -415,6 +436,22 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: fontSizes.small,
     color: colors.inkSoft,
+  },
+  pieceRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  pieceText: {
+    flex: 1,
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSizes.small,
+    color: colors.ink,
+  },
+  pieceQty: {
+    fontFamily: fonts.bodyBold,
+    color: colors.brand,
   },
   itemValue: {
     fontFamily: fonts.bodyBold,

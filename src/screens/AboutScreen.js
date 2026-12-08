@@ -1,13 +1,14 @@
+import { useState } from 'react';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import PrimaryButton from '../components/PrimaryButton';
-import { LAVASEC_INFO } from '../constants/lavasec-info';
-import { SERVICES } from '../constants/services';
+import { LAVASEC_INFO, getOpenStatus, getOpeningHoursRows } from '../constants/lavasec-info';
+import { DELIVERY_FEE, SERVICE_CATEGORIES, getServicesByCategory } from '../constants/services';
 import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
-import { formatCurrency } from '../utils/format';
+import { buildWhatsAppUrl, formatCurrency } from '../utils/format';
 
 const logo = require('../../assets/images/logo.png');
 
@@ -20,6 +21,10 @@ async function openLink(url) {
 }
 
 export default function AboutScreen() {
+  const [openCategory, setOpenCategory] = useState(SERVICE_CATEGORIES[0].key);
+  const openStatus = getOpenStatus();
+  const hoursRows = getOpeningHoursRows();
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.hero}>
@@ -28,6 +33,10 @@ export default function AboutScreen() {
         </View>
         <Text style={styles.tagline}>{LAVASEC_INFO.tagline.toUpperCase()}</Text>
         <Text style={styles.brandName}>{LAVASEC_INFO.name}</Text>
+        <View style={[styles.openPill, !openStatus.isOpen && styles.closedPill]}>
+          <View style={[styles.openDot, !openStatus.isOpen && styles.closedDot]} />
+          <Text style={[styles.openText, !openStatus.isOpen && styles.closedText]}>{openStatus.text}</Text>
+        </View>
       </View>
 
       <View style={styles.card}>
@@ -50,53 +59,111 @@ export default function AboutScreen() {
         </View>
 
         <PrimaryButton
-          title="Como chegar"
-          icon="navigation-variant-outline"
+          title="Ver no Google Maps"
+          icon="google-maps"
           onPress={() => openLink(LAVASEC_INFO.mapsUrl)}
-          accessibilityLabel="Abrir o endereço da LavaSec no Google Maps"
+          accessibilityLabel="Abrir a página da LavaSec no Google Maps"
         />
       </View>
 
-      <Pressable
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Horário de funcionamento</Text>
+        {hoursRows.map((row) => (
+          <View key={row.days} style={styles.hoursRow}>
+            <Text style={styles.hoursDays}>{row.days}</Text>
+            <Text style={[styles.hoursText, row.text === 'Fechado' && styles.hoursClosed]}>{row.text}</Text>
+          </View>
+        ))}
+        <View style={styles.deliveryInfo}>
+          <MaterialCommunityIcons name="truck-delivery-outline" size={20} color={colors.info} />
+          <Text style={styles.deliveryText}>Coleta e entrega na região por {formatCurrency(DELIVERY_FEE)}</Text>
+        </View>
+      </View>
+
+      {LAVASEC_INFO.whatsapp ? (
+        <ContactCard
+          icon="whatsapp"
+          iconColor={colors.whatsapp}
+          label="Fale com a gente"
+          value="WhatsApp da LavaSec"
+          onPress={() => openLink(buildWhatsAppUrl(LAVASEC_INFO.whatsapp, 'Olá! Gostaria de fazer um orçamento.'))}
+        />
+      ) : null}
+
+      <ContactCard
+        icon="instagram"
+        iconColor={colors.brandDeep}
+        label="Siga no Instagram"
+        value={LAVASEC_INFO.instagramHandle}
         onPress={() => openLink(LAVASEC_INFO.instagramUrl)}
-        accessibilityRole="link"
-        accessibilityLabel={`Abrir o Instagram ${LAVASEC_INFO.instagramHandle}`}
-        style={({ pressed }) => [styles.instagramCard, pressed && styles.pressed]}
-      >
-        <View style={styles.instagramIcon}>
-          <MaterialCommunityIcons name="instagram" size={26} color={colors.white} />
-        </View>
-        <View style={styles.instagramTexts}>
-          <Text style={styles.instagramLabel}>Siga no Instagram</Text>
-          <Text style={styles.instagramHandle}>{LAVASEC_INFO.instagramHandle}</Text>
-        </View>
-        <MaterialCommunityIcons name="chevron-right" size={24} color={colors.inkMuted} />
-      </Pressable>
+      />
 
       <Text style={styles.sectionTitle}>Tabela de preços</Text>
       <View style={styles.card}>
-        {SERVICES.map((service, index) => (
-          <View key={service.key} style={[styles.priceRow, index < SERVICES.length - 1 && styles.priceDivider]}>
-            <View style={styles.priceIcon}>
-              <MaterialCommunityIcons name={service.icon} size={20} color={colors.brand} />
+        {SERVICE_CATEGORIES.map((category, categoryIndex) => {
+          const isOpen = openCategory === category.key;
+          const services = getServicesByCategory(category.key);
+          return (
+            <View key={category.key} style={categoryIndex > 0 && styles.categoryDivider}>
+              <Pressable
+                onPress={() => setOpenCategory(isOpen ? null : category.key)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: isOpen }}
+                accessibilityLabel={`${category.label}, ${services.length} serviços`}
+                style={styles.categoryHeader}
+              >
+                <View style={styles.priceIcon}>
+                  <MaterialCommunityIcons name={category.icon} size={20} color={colors.brand} />
+                </View>
+                <Text style={styles.categoryName}>{category.label}</Text>
+                <Text style={styles.categoryCount}>{services.length}</Text>
+                <MaterialCommunityIcons name={isOpen ? 'chevron-up' : 'chevron-down'} size={22} color={colors.inkMuted} />
+              </Pressable>
+
+              {isOpen
+                ? services.map((service) => (
+                    <View key={service.key} style={styles.priceRow}>
+                      <View style={styles.priceTexts}>
+                        <Text style={styles.priceName}>{service.label}</Text>
+                        <Text style={styles.priceDescription}>{service.description}</Text>
+                      </View>
+                      <View style={styles.priceValueBox}>
+                        <Text style={styles.priceValue}>{formatCurrency(service.price)}</Text>
+                        <Text style={styles.priceUnit}>por {service.unit}</Text>
+                      </View>
+                    </View>
+                  ))
+                : null}
             </View>
-            <View style={styles.priceTexts}>
-              <Text style={styles.priceName}>{service.label}</Text>
-              <Text style={styles.priceDescription}>{service.description}</Text>
-            </View>
-            <View style={styles.priceValueBox}>
-              <Text style={styles.priceValue}>{formatCurrency(service.price)}</Text>
-              <Text style={styles.priceUnit}>por {service.unit}</Text>
-            </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
 
       <View style={styles.footer}>
         <MaterialCommunityIcons name="cellphone-lock" size={16} color={colors.inkMuted} />
-        <Text style={styles.footerText}>Os pedidos ficam salvos apenas neste aparelho.</Text>
+        <Text style={styles.footerText}>Pedidos e orçamentos ficam salvos apenas neste aparelho.</Text>
       </View>
     </ScrollView>
+  );
+}
+
+function ContactCard({ icon, iconColor, label, value, onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={`${label}: ${value}`}
+      style={({ pressed }) => [styles.contactCard, pressed && styles.pressed]}
+    >
+      <View style={[styles.contactIcon, { backgroundColor: iconColor }]}>
+        <MaterialCommunityIcons name={icon} size={26} color={colors.white} />
+      </View>
+      <View style={styles.contactTexts}>
+        <Text style={styles.contactLabel}>{label}</Text>
+        <Text style={styles.contactValue}>{value}</Text>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={24} color={colors.inkMuted} />
+    </Pressable>
   );
 }
 
@@ -113,7 +180,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.brand,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xl,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
     marginBottom: spacing.sm,
@@ -143,6 +210,36 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.hero,
     color: colors.white,
   },
+  openPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.mint,
+  },
+  closedPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  openDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.brandBright,
+  },
+  closedDot: {
+    backgroundColor: '#F4B9B5',
+  },
+  openText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.small,
+    color: colors.brandDeep,
+  },
+  closedText: {
+    color: colors.white,
+  },
   card: {
     marginHorizontal: spacing.lg,
     padding: spacing.lg,
@@ -150,7 +247,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.rule,
-    gap: spacing.lg,
+    gap: spacing.md,
     ...shadow,
   },
   mapArt: {
@@ -200,7 +297,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: colors.brand,
-    marginBottom: spacing.xs,
   },
   addressMain: {
     fontFamily: fonts.display,
@@ -212,7 +308,38 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.inkSoft,
   },
-  instagramCard: {
+  hoursRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  hoursDays: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSizes.body,
+    color: colors.ink,
+  },
+  hoursText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.body,
+    color: colors.brandDeep,
+  },
+  hoursClosed: {
+    color: colors.danger,
+  },
+  deliveryInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.infoSoft,
+  },
+  deliveryText: {
+    flex: 1,
+    fontFamily: fonts.bodySemiBold,
+    fontSize: fontSizes.small,
+    color: colors.info,
+  },
+  contactCard: {
     marginHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -227,23 +354,22 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.mintSoft,
   },
-  instagramIcon: {
+  contactIcon: {
     width: 46,
     height: 46,
     borderRadius: radius.md,
-    backgroundColor: colors.brandDeep,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  instagramTexts: {
+  contactTexts: {
     flex: 1,
   },
-  instagramLabel: {
+  contactLabel: {
     fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.small,
     color: colors.inkSoft,
   },
-  instagramHandle: {
+  contactValue: {
     fontFamily: fonts.bodyBold,
     fontSize: fontSizes.subtitle,
     color: colors.ink,
@@ -255,15 +381,34 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.subtitle,
     color: colors.brandDeep,
   },
+  categoryDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.rule,
+    paddingTop: spacing.md,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 44,
+  },
+  categoryName: {
+    flex: 1,
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.body,
+    color: colors.ink,
+  },
+  categoryCount: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: fontSizes.small,
+    color: colors.inkMuted,
+  },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  priceDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.rule,
+    paddingVertical: spacing.sm,
+    paddingLeft: 38 + spacing.md,
   },
   priceIcon: {
     width: 38,
@@ -277,7 +422,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   priceName: {
-    fontFamily: fonts.bodyBold,
+    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
     color: colors.ink,
   },

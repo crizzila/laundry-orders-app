@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import EmptyState from '../components/EmptyState';
@@ -11,9 +11,22 @@ import { getOrders } from '../storage/order-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
-import { onlyDigits } from '../utils/format';
+import { describeDueDate, formatLongDate, getGreeting, onlyDigits, todayIso } from '../utils/format';
 
 const ALL_FILTER = 'all';
+const logo = require('../../assets/images/logo.png');
+
+function TodayPill({ icon, value, label, alert = false }) {
+  return (
+    <View style={[styles.todayPill, alert && styles.todayPillAlert]} accessibilityLabel={`${value} ${label}`}>
+      <MaterialCommunityIcons name={icon} size={16} color={alert ? colors.danger : colors.brandDeep} />
+      <Text style={[styles.todayValue, alert && styles.todayAlertText]}>{value}</Text>
+      <Text style={[styles.todayLabel, alert && styles.todayAlertText]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+}
 
 function matchesSearch(order, search) {
   const term = search.trim().toLowerCase();
@@ -64,6 +77,18 @@ export default function HomeScreen({ navigation }) {
   const countByStatus = (statusKey) => orders.filter((order) => order.status === statusKey).length;
   const hasFilters = search.trim().length > 0 || statusFilter !== ALL_FILTER;
 
+  // Resumo rápido do dia, mostrado no topo da tela.
+  const today = useMemo(() => {
+    const todayDate = todayIso();
+    const open = orders.filter((order) => order.status !== 'delivered');
+    return {
+      open: open.length,
+      ready: countByStatus('ready'),
+      dueToday: open.filter((order) => order.dueDate === todayDate).length,
+      late: open.filter((order) => describeDueDate(order.dueDate).isLate).length,
+    };
+  }, [orders]);
+
   function clearFilters() {
     setSearch('');
     setStatusFilter(ALL_FILTER);
@@ -76,6 +101,26 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={styles.screen}>
       <View style={styles.toolbar}>
+        <View style={styles.greetingRow}>
+          <View style={styles.greetingTexts}>
+            <Text style={styles.greeting}>{getGreeting()}!</Text>
+            <Text style={styles.date}>{formatLongDate()}</Text>
+          </View>
+          <View style={styles.logoBadge}>
+            <Image source={logo} style={styles.logo} accessibilityLabel="Logo da LavaSec" />
+          </View>
+        </View>
+
+        <View style={styles.todayRow} accessibilityRole="summary">
+          <TodayPill icon="progress-clock" value={today.open} label="em andamento" />
+          <TodayPill icon="check-circle-outline" value={today.ready} label={today.ready === 1 ? 'pronto' : 'prontos'} />
+          {today.late > 0 ? (
+            <TodayPill icon="clock-alert-outline" value={today.late} label={today.late === 1 ? 'atrasado' : 'atrasados'} alert />
+          ) : (
+            <TodayPill icon="calendar-today" value={today.dueToday} label="para hoje" />
+          )}
+        </View>
+
         <View style={styles.searchBox}>
           <MaterialCommunityIcons name="magnify" size={22} color={colors.inkMuted} />
           <TextInput
@@ -182,6 +227,68 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: radius.lg,
     borderBottomRightRadius: radius.lg,
     gap: spacing.md,
+  },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: spacing.xs,
+  },
+  greetingTexts: {
+    flex: 1,
+  },
+  greeting: {
+    fontFamily: fonts.displayHeavy,
+    fontSize: fontSizes.hero,
+    color: colors.white,
+  },
+  date: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSizes.small,
+    color: colors.mint,
+  },
+  logoBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logo: {
+    width: 46,
+    height: 46,
+  },
+  todayRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  todayPill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 40,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.mint,
+  },
+  todayPillAlert: {
+    backgroundColor: colors.dangerSoft,
+  },
+  todayValue: {
+    fontFamily: fonts.displayHeavy,
+    fontSize: fontSizes.subtitle,
+    color: colors.brandDeep,
+  },
+  todayLabel: {
+    flexShrink: 1,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 11,
+    color: colors.brandDeep,
+  },
+  todayAlertText: {
+    color: colors.danger,
   },
   searchBox: {
     flexDirection: 'row',

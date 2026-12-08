@@ -2,14 +2,15 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import ItemDetailsEditor from './ItemDetailsEditor';
+import ItemPhotos from './ItemPhotos';
 
 import { colors } from '../theme/colors';
 import { radius, spacing, TOUCH_SIZE } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { formatCurrency, parseDecimal } from '../utils/format';
 
-// Linha de um serviço dentro do formulário de pedido: quantidade, subtotal, detalhes e remover.
-export default function OrderItemRow({ item, error, onChangeQuantity, onChangeDetails, onRemove }) {
+// Linha de um serviço dentro do formulário de pedido: quantidade, subtotal, detalhes, fotos e remover.
+export default function OrderItemRow({ item, error, onChangeQuantity, onChangeDetails, onChangePhotos, onRemove }) {
   const quantity = parseDecimal(item.quantityText);
   const subtotal = Number.isFinite(quantity) ? quantity * item.unitPrice : 0;
 
@@ -74,6 +75,8 @@ export default function OrderItemRow({ item, error, onChangeQuantity, onChangeDe
       {onChangeDetails ? (
         <ItemDetailsEditor item={item} itemQuantity={quantity} details={item.details || []} onChange={onChangeDetails} />
       ) : null}
+
+      {onChangePhotos ? <ItemPhotos item={item} photos={item.photos || []} onChange={onChangePhotos} /> : null}
 
       {error ? (
         <View style={styles.errorRow}>

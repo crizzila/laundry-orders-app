@@ -127,6 +127,7 @@ export function createItemFromService(service, quantity = 1) {
     quantity,
     unitPrice: service.price,
     details: [],
+    photos: [],
   };
 }
 

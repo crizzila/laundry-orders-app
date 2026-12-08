@@ -38,7 +38,7 @@ const PAYMENT_STATUS_OPTIONS = Object.values(PAYMENT_STATUSES);
 
 // No formulário a quantidade fica como texto, para o usuário poder digitar "6,5".
 function toFormItem(item) {
-  return { ...item, details: item.details || [], quantityText: formatQuantity(item.quantity) };
+  return { ...item, details: item.details || [], photos: item.photos || [], quantityText: formatQuantity(item.quantity) };
 }
 
 function orderToForm(order) {
@@ -162,6 +162,13 @@ export default function OrderFormScreen({ route, navigation }) {
     }
   }
 
+  function updateItemPhotos(index, photos) {
+    setForm((current) => ({
+      ...current,
+      items: current.items.map((item, itemIndex) => (itemIndex === index ? { ...item, photos } : item)),
+    }));
+  }
+
   function removeItem(index) {
     setForm((current) => ({ ...current, items: current.items.filter((_, itemIndex) => itemIndex !== index) }));
     setErrors((current) => ({ ...current, itemErrors: undefined }));
@@ -266,6 +273,7 @@ export default function OrderFormScreen({ route, navigation }) {
             error={errors.itemErrors?.[index]}
             onChangeQuantity={(text) => updateItemQuantity(index, text)}
             onChangeDetails={(details) => updateItemDetails(index, details)}
+            onChangePhotos={(photos) => updateItemPhotos(index, photos)}
             onRemove={() => removeItem(index)}
           />
         ))}

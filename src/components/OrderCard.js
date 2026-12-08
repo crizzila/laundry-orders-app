@@ -17,6 +17,7 @@ export default function OrderCard({ order, onPress }) {
   const isDelivery = order.deliveryType === 'delivery';
   const allDetails = order.items.flatMap((item) => item.details || []);
   const detailsPreview = allDetails.slice(0, 2).map(formatDetail).join(' | ');
+  const photoCount = order.items.reduce((sum, item) => sum + (item.photos?.length || 0), 0);
 
   return (
     <Pressable
@@ -65,6 +66,12 @@ export default function OrderCard({ order, onPress }) {
                 <MaterialCommunityIcons name="truck-delivery-outline" size={14} color={colors.info} />
               </View>
             ) : null}
+            {photoCount > 0 ? (
+              <View style={styles.photoTag} accessibilityLabel={`${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}`}>
+                <MaterialCommunityIcons name="camera-outline" size={14} color={colors.brand} />
+                <Text style={styles.photoTagText}>{photoCount}</Text>
+              </View>
+            ) : null}
           </View>
           {!isDelivered ? (
             <View style={styles.due}>
@@ -83,6 +90,20 @@ export default function OrderCard({ order, onPress }) {
 }
 
 const styles = StyleSheet.create({
+  photoTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundColor: colors.mint,
+  },
+  photoTagText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.caption,
+    color: colors.brand,
+  },
   detailsRow: {
     flexDirection: 'row',
     alignItems: 'center',

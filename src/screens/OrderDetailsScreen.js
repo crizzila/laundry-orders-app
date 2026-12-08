@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import EmptyState from '../components/EmptyState';
 import InfoRow from '../components/InfoRow';
+import ItemPhotos from '../components/ItemPhotos';
 import PaymentBadge from '../components/PaymentBadge';
 import PixCard from '../components/PixCard';
 import PrimaryButton from '../components/PrimaryButton';
@@ -215,6 +216,11 @@ export default function OrderDetailsScreen({ route, navigation }) {
                   </Text>
                 </View>
               ))}
+              {item.photos?.length ? (
+                <View style={styles.photosBlock}>
+                  <ItemPhotos item={item} photos={item.photos} />
+                </View>
+              ) : null}
             </View>
             <Text style={styles.itemValue}>{formatCurrency(calculateItemSubtotal(item))}</Text>
           </View>
@@ -436,6 +442,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: fontSizes.small,
     color: colors.inkSoft,
+  },
+  photosBlock: {
+    marginTop: spacing.sm,
   },
   pieceRow: {
     flexDirection: 'row',

@@ -8,6 +8,7 @@ import FloatingActionButton from '../components/FloatingActionButton';
 import OrderCard from '../components/OrderCard';
 import { ORDER_STATUSES } from '../constants/order-status';
 import { getOrders } from '../storage/order-storage';
+import { cleanupOrphanPhotos } from '../storage/photo-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
@@ -52,7 +53,10 @@ export default function HomeScreen({ navigation }) {
   async function loadOrders() {
     try {
       setLoadError(null);
-      setOrders(await getOrders());
+      const saved = await getOrders();
+      setOrders(saved);
+      // Apaga em segundo plano as fotos que nenhum pedido usa mais.
+      cleanupOrphanPhotos(saved).catch(() => {});
     } catch (error) {
       setLoadError('Não foi possível carregar os pedidos salvos neste aparelho.');
     } finally {

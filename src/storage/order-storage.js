@@ -30,8 +30,12 @@ export function normalizeOrder(order) {
     ];
   }
 
-  // Versão 3: cada item pode ter detalhes (cor, marca, modelo, tamanho...).
-  items = items.map((item) => ({ ...item, details: Array.isArray(item.details) ? item.details : [] }));
+  // Versão 3: cada item pode ter detalhes (cor, marca, modelo, tamanho...) e fotos.
+  items = items.map((item) => ({
+    ...item,
+    details: Array.isArray(item.details) ? item.details : [],
+    photos: Array.isArray(item.photos) ? item.photos : [],
+  }));
 
   return {
     ...rest,

@@ -28,13 +28,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.rule,
-    backgroundColor: colors.surface,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     justifyContent: 'center',
   },
   chipSelected: {
-    backgroundColor: colors.brand,
-    borderColor: colors.brand,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   chipPressed: {
     opacity: 0.8,
@@ -42,16 +42,16 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.small,
-    color: colors.inkSoft,
+    color: colors.white,
   },
   labelSelected: {
-    color: colors.white,
+    color: colors.brandDeep,
   },
   count: {
     fontFamily: fonts.body,
-    color: colors.inkMuted,
+    color: colors.mint,
   },
   countSelected: {
-    color: colors.mint,
+    color: colors.inkSoft,
   },
 });

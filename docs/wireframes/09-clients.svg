@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif">
+<rect x="1" y="1" width="358" height="738" rx="28" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="34" rx="28" fill="#eee"/><text x="24" y="24" font-size="11" fill="#666">9:41</text>
+<rect x="1" y="35" width="358" height="52" fill="#ddd"/>
+<text x="18" y="68" font-size="16" font-weight="bold" fill="#222">Clientes</text>
+<rect x="16" y="98" width="328" height="40" rx="20" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="122.0" font-size="12" fill="#444">Buscar por nome ou telefone</text>
+<rect x="16" y="150" width="328" height="84" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="180" r="18" fill="#ccc"/>
+<text x="39" y="185" font-size="11" fill="#222" font-weight="bold">AB</text>
+<text x="76" y="176" font-size="13" fill="#333" font-weight="bold">Nome do cliente</text>
+<text x="270" y="176" font-size="12" fill="#333" font-weight="bold">R$ 000,00</text>
+<text x="76" y="194" font-size="11" fill="#666">(11) 00000-0000</text>
+<text x="76" y="214" font-size="10" fill="#888">3 pedidos · último em DD/MM</text>
+<rect x="250" y="200" width="84" height="20" rx="10" fill="#e6e6e6" stroke="#999"/>
+<text x="262" y="214.0" font-size="9" fill="#444">1 em aberto</text>
+<rect x="16" y="246" width="328" height="84" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="276" r="18" fill="#ccc"/>
+<text x="39" y="281" font-size="11" fill="#222" font-weight="bold">AB</text>
+<text x="76" y="272" font-size="13" fill="#333" font-weight="bold">Nome do cliente</text>
+<text x="270" y="272" font-size="12" fill="#333" font-weight="bold">R$ 000,00</text>
+<text x="76" y="290" font-size="11" fill="#666">(11) 00000-0000</text>
+<text x="76" y="310" font-size="10" fill="#888">3 pedidos · último em DD/MM</text>
+<rect x="250" y="296" width="84" height="20" rx="10" fill="#e6e6e6" stroke="#999"/>
+<text x="262" y="310.0" font-size="9" fill="#444">1 em aberto</text>
+<rect x="16" y="342" width="328" height="84" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="372" r="18" fill="#ccc"/>
+<text x="39" y="377" font-size="11" fill="#222" font-weight="bold">AB</text>
+<text x="76" y="368" font-size="13" fill="#333" font-weight="bold">Nome do cliente</text>
+<text x="270" y="368" font-size="12" fill="#333" font-weight="bold">R$ 000,00</text>
+<text x="76" y="386" font-size="11" fill="#666">(11) 00000-0000</text>
+<text x="76" y="406" font-size="10" fill="#888">3 pedidos · último em DD/MM</text>
+<rect x="16" y="438" width="328" height="84" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="46" cy="468" r="18" fill="#ccc"/>
+<text x="39" y="473" font-size="11" fill="#222" font-weight="bold">AB</text>
+<text x="76" y="464" font-size="13" fill="#333" font-weight="bold">Nome do cliente</text>
+<text x="270" y="464" font-size="12" fill="#333" font-weight="bold">R$ 000,00</text>
+<text x="76" y="482" font-size="11" fill="#666">(11) 00000-0000</text>
+<text x="76" y="502" font-size="10" fill="#888">3 pedidos · último em DD/MM</text>
+<rect x="1" y="676" width="358" height="62" rx="0" fill="#eee" stroke="#999"/>
+<circle cx="39" cy="696" r="8" fill="#ccc"/>
+<text x="20.8" y="722" font-size="10" fill="#777">Pedidos</text>
+<circle cx="109" cy="696" r="8" fill="#ccc"/>
+<text x="83.0" y="722" font-size="10" fill="#777">Orçamentos</text>
+<circle cx="179" cy="696" r="8" fill="#888"/>
+<text x="158.2" y="722" font-size="10" fill="#222" font-weight="bold">Clientes</text>
+<circle cx="249" cy="696" r="8" fill="#ccc"/>
+<text x="233.4" y="722" font-size="10" fill="#777">Resumo</text>
+<circle cx="319" cy="696" r="8" fill="#ccc"/>
+<text x="295.6" y="722" font-size="10" fill="#777">A LavaSec</text>
+</svg>

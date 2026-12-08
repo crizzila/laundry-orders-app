@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="630" viewBox="0 0 1010 630" font-family="Arial, sans-serif">
+<title>Mapa de navegação do app LavaSec</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B7471"/></marker></defs>
+<rect width="1010" height="630" fill="#fff"/>
+<text x="24" y="34" font-size="20" font-weight="bold" fill="#0A4F49">Mapa de navegação · LavaSec</text>
+<text x="24" y="54" font-size="12" fill="#5B7471">Stack na raiz; as 5 abas são a primeira tela do stack. Setas mostram o parâmetro enviado em route.params.</text>
+<rect x="20" y="74" width="190" height="510" rx="14" fill="#F6FBFA" stroke="#0E7C72" stroke-dasharray="6 4"/>
+<text x="115" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#0E7C72">ABAS (MainTabs)</text>
+<rect x="36" y="110" width="158" height="52" rx="10" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="115.0" y="132.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Pedidos</text>
+<text x="115.0" y="150.0" text-anchor="middle" font-size="11" fill="#5B7471">HomeScreen</text>
+<rect x="36" y="202" width="158" height="52" rx="10" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="115.0" y="224.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Orçamentos</text>
+<text x="115.0" y="242.0" text-anchor="middle" font-size="11" fill="#5B7471">QuotesScreen</text>
+<rect x="36" y="294" width="158" height="52" rx="10" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="115.0" y="316.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Clientes</text>
+<text x="115.0" y="334.0" text-anchor="middle" font-size="11" fill="#5B7471">ClientsScreen</text>
+<rect x="36" y="386" width="158" height="52" rx="10" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="115.0" y="408.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Resumo</text>
+<text x="115.0" y="426.0" text-anchor="middle" font-size="11" fill="#5B7471">StatsScreen</text>
+<rect x="36" y="478" width="158" height="52" rx="10" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="115.0" y="500.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">A LavaSec</text>
+<text x="115.0" y="518.0" text-anchor="middle" font-size="11" fill="#5B7471">AboutScreen</text>
+<rect x="560" y="94" width="200" height="52" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="660.0" y="116.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Detalhes do pedido</text>
+<text x="660.0" y="134.0" text-anchor="middle" font-size="11" fill="#5B7471">OrderDetails</text>
+<rect x="560" y="204" width="200" height="52" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="660.0" y="226.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Novo / editar pedido</text>
+<text x="660.0" y="244.0" text-anchor="middle" font-size="11" fill="#5B7471">OrderForm</text>
+<rect x="560" y="314" width="200" height="52" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="660.0" y="336.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Orçamento</text>
+<text x="660.0" y="354.0" text-anchor="middle" font-size="11" fill="#5B7471">QuoteDetails</text>
+<rect x="560" y="424" width="200" height="52" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="660.0" y="446.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Novo / editar orçamento</text>
+<text x="660.0" y="464.0" text-anchor="middle" font-size="11" fill="#5B7471">QuoteForm</text>
+<rect x="560" y="534" width="200" height="52" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="660.0" y="556.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Cliente</text>
+<text x="660.0" y="574.0" text-anchor="middle" font-size="11" fill="#5B7471">ClientDetails</text>
+<text x="660" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#0E7C72">TELAS DO STACK</text>
+<path d="M194,128 L560,114" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="335.7" y="110.0" width="82.6" height="16" rx="4" fill="#fff"/>
+<text x="377.0" y="122.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">{ orderId }</text>
+<path d="M194,144 L560,220" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="266.82000000000005" y="164.92" width="161.79999999999998" height="16" rx="4" fill="#fff"/>
+<text x="347.72" y="176.92" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">botão + (sem parâmetro)</text>
+<path d="M194,228 L560,336" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="262.5" y="249.39999999999998" width="82.6" height="16" rx="4" fill="#fff"/>
+<text x="303.8" y="261.4" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">{ quoteId }</text>
+<path d="M194,240 L560,438" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="314.40000000000003" y="337.9" width="161.79999999999998" height="16" rx="4" fill="#fff"/>
+<text x="395.3" y="349.9" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">botão + (sem parâmetro)</text>
+<path d="M194,320 L560,552" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="292.5" y="401.8" width="95.8" height="16" rx="4" fill="#fff"/>
+<text x="340.4" y="413.8" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">{ clientKey }</text>
+<path d="M760,120 C820,120 820,230 760,230" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="765.6" y="164.0" width="128.8" height="16" rx="4" fill="#fff"/>
+<text x="830" y="176.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Editar { orderId }</text>
+<path d="M760,106 C930,106 930,440 760,440" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="817.5" y="274.0" width="175.0" height="16" rx="4" fill="#fff"/>
+<text x="905" y="286.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Gerar PDF { fromOrderId }</text>
+<path d="M760,340 C820,340 820,450 760,450" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="765.6" y="392.0" width="128.8" height="16" rx="4" fill="#fff"/>
+<text x="830" y="404.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Editar { quoteId }</text>
+<path d="M560,352 C470,352 470,244 560,244" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="372.6" y="288.0" width="194.79999999999998" height="16" rx="4" fill="#fff"/>
+<text x="470" y="300.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Virar pedido { fromQuoteId }</text>
+<path d="M560,574 C440,574 440,270 560,250" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="390.6" y="509" width="128.8" height="16" rx="4" fill="#fff"/>
+<text x="455" y="521" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Pedido { prefill }</text>
+<path d="M660,534 L660,476" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="585.7" y="496.0" width="148.6" height="16" rx="4" fill="#fff"/>
+<text x="660" y="508.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Orçamento { prefill }</text>
+<text x="24" y="612" font-size="11" fill="#5B7471">Salvar → goBack() ou replace(); Excluir pede confirmação em Alert e volta. As telas recarregam os dados ao ganhar foco.</text>
+</svg>

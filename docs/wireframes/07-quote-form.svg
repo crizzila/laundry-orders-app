@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif">
+<rect x="1" y="1" width="358" height="738" rx="28" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="34" rx="28" fill="#eee"/><text x="24" y="24" font-size="11" fill="#666">9:41</text>
+<rect x="1" y="35" width="358" height="52" fill="#ddd"/>
+<text x="18" y="68" font-size="18" fill="#333">&#8592;</text>
+<text x="48" y="68" font-size="16" font-weight="bold" fill="#222">Novo orçamento</text>
+<text x="16" y="108" font-size="13" fill="#333" font-weight="bold">Cliente</text>
+<rect x="16" y="116" width="328" height="36" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="138.0" font-size="11" fill="#444">Nome do cliente ou empresa *</text>
+<rect x="16" y="158" width="160" height="36" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="180.0" font-size="11" fill="#444">Telefone (WhatsApp)</text>
+<rect x="184" y="158" width="160" height="36" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="196" y="180.0" font-size="11" fill="#444">Referência</text>
+<rect x="16" y="200" width="328" height="36" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="222.0" font-size="11" fill="#444">Endereço</text>
+<text x="16" y="258" font-size="13" fill="#333" font-weight="bold">Descrição dos serviços</text>
+<rect x="16" y="266" width="328" height="58" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="32" cy="284" r="6" fill="#999"/>
+<text x="44" y="288" font-size="11" fill="#333">Lavagem e passadoria das peças.</text>
+<circle cx="32" cy="308" r="6" fill="#999"/>
+<text x="44" y="312" font-size="11" fill="#333">Retirada e entrega das peças.</text>
+<text x="16" y="346" font-size="13" fill="#333" font-weight="bold">Custo detalhado</text>
+<rect x="16" y="354" width="328" height="88" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="372" font-size="10" fill="#666" font-weight="bold">ITEM 1</text>
+<text x="326" y="372" font-size="12" fill="#c0392b" font-weight="bold">×</text>
+<rect x="28" y="380" width="304" height="26" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="40" y="397.0" font-size="10" fill="#444">Peça ou serviço</text>
+<rect x="28" y="410" width="120" height="24" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="40" y="426.0" font-size="10" fill="#444">Cor</text>
+<rect x="154" y="410" width="60" height="24" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="166" y="426.0" font-size="10" fill="#444">Qtd.</text>
+<rect x="220" y="410" width="112" height="24" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="232" y="426.0" font-size="10" fill="#444">R$ unit.</text>
+<rect x="16" y="450" width="328" height="88" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="468" font-size="10" fill="#666" font-weight="bold">ITEM 2</text>
+<text x="326" y="468" font-size="12" fill="#c0392b" font-weight="bold">×</text>
+<rect x="28" y="476" width="304" height="26" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="40" y="493.0" font-size="10" fill="#444">Peça ou serviço</text>
+<rect x="28" y="506" width="120" height="24" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="40" y="522.0" font-size="10" fill="#444">Cor</text>
+<rect x="154" y="506" width="60" height="24" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="166" y="522.0" font-size="10" fill="#444">Qtd.</text>
+<rect x="220" y="506" width="112" height="24" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="232" y="522.0" font-size="10" fill="#444">R$ unit.</text>
+<rect x="16" y="550" width="160" height="36" rx="10" fill="#e6e6e6" stroke="#999"/>
+<text x="28" y="572.0" font-size="11" fill="#444">+ Do catálogo</text>
+<rect x="184" y="550" width="160" height="36" rx="10" fill="#e6e6e6" stroke="#999"/>
+<text x="196" y="572.0" font-size="11" fill="#444">+ Item livre</text>
+<rect x="16" y="596" width="328" height="30" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="615.0" font-size="11" fill="#444">Observações (prazo, validade...)</text>
+<rect x="16" y="634" width="328" height="36" rx="10" fill="#eee" stroke="#999"/>
+<text x="28" y="656.0" font-size="12" fill="#444">Total do orçamento            R$ 000,00</text>
+<rect x="16" y="680" width="328" height="44" rx="10" fill="#ccc" stroke="#999"/>
+<text x="28" y="706.0" font-size="12" fill="#444">Salvar e ver o orçamento</text>
+</svg>

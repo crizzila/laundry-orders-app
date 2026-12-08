@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" font-family="Arial, sans-serif">
+<title>Fluxo do orçamento</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B7471"/></marker></defs>
+<rect width="960" height="320" fill="#fff"/>
+<text x="24" y="34" font-size="20" font-weight="bold" fill="#0A4F49">Fluxo do orçamento</text>
+<text x="24" y="54" font-size="12" fill="#5B7471">Do rascunho ao pedido: o orçamento muda de situação sozinho em cada passo.</text>
+<rect x="24" y="84" width="160" height="96" rx="12" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="104" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#0A4F49">1. Montar</text>
+<text x="104" y="140" text-anchor="middle" font-size="11" fill="#0A4F49" font-family="Consolas, monospace">QuoteFormScreen</text>
+<text x="104" y="160" text-anchor="middle" font-size="11" fill="#5B7471">catálogo ou item livre</text>
+<path d="M184,132 L208,132" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="208" y="84" width="160" height="96" rx="12" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="288" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#0A4F49">2. Salvar</text>
+<text x="288" y="140" text-anchor="middle" font-size="11" fill="#0A4F49" font-family="Consolas, monospace">status: Rascunho</text>
+<text x="288" y="160" text-anchor="middle" font-size="11" fill="#5B7471">AsyncStorage</text>
+<path d="M368,132 L392,132" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="392" y="84" width="160" height="96" rx="12" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="472" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#0A4F49">3. Gerar PDF</text>
+<text x="472" y="140" text-anchor="middle" font-size="11" fill="#0A4F49" font-family="Consolas, monospace">expo-print (A4)</text>
+<text x="472" y="160" text-anchor="middle" font-size="11" fill="#5B7471">HTML do modelo LavaSec</text>
+<path d="M552,132 L576,132" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="576" y="84" width="160" height="96" rx="12" fill="#E3F4F1" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="656" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#0A4F49">4. Enviar</text>
+<text x="656" y="140" text-anchor="middle" font-size="11" fill="#0A4F49" font-family="Consolas, monospace">expo-sharing</text>
+<text x="656" y="160" text-anchor="middle" font-size="11" fill="#5B7471">WhatsApp, e-mail, Drive</text>
+<path d="M736,132 L760,132" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="760" y="84" width="160" height="96" rx="12" fill="#0E7C72" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="840" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">5. Aprovado</text>
+<text x="840" y="140" text-anchor="middle" font-size="11" fill="#fff" font-family="Consolas, monospace">OrderFormScreen</text>
+<text x="840" y="160" text-anchor="middle" font-size="11" fill="#E3F4F1">{ fromQuoteId }</text>
+<rect x="586" y="196" width="140" height="26" rx="13" fill="#FFF4E0" stroke="#C98A1B"/>
+<text x="656" y="213" text-anchor="middle" font-size="11" fill="#8A5A00" font-weight="bold">Rascunho → Enviado</text>
+<rect x="770" y="196" width="140" height="26" rx="13" fill="#FFF4E0" stroke="#C98A1B"/>
+<text x="840" y="213" text-anchor="middle" font-size="11" fill="#8A5A00" font-weight="bold">Enviado → Virou pedido</text>
+<rect x="24" y="250" width="200" height="44" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="124" y="277" text-anchor="middle" font-size="13" font-weight="bold" fill="#0A4F49">Detalhes do pedido</text>
+<path d="M104,250 L104,182" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="119.0" y="207" width="274.0" height="16" rx="4" fill="#fff"/>
+<text x="256" y="219" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">"Gerar orçamento em PDF" { fromOrderId }</text>
+<text x="240" y="277" font-size="11" fill="#5B7471">atalho: copia cliente e itens de um pedido já cadastrado</text>
+</svg>

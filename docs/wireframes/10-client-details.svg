@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif">
+<rect x="1" y="1" width="358" height="738" rx="28" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="34" rx="28" fill="#eee"/><text x="24" y="24" font-size="11" fill="#666">9:41</text>
+<rect x="1" y="35" width="358" height="52" fill="#ddd"/>
+<text x="18" y="68" font-size="18" fill="#333">&#8592;</text>
+<text x="48" y="68" font-size="16" font-weight="bold" fill="#222">Cliente</text>
+<rect x="16" y="98" width="328" height="120" rx="10" fill="#f4f4f4" stroke="#999"/>
+<circle cx="52" cy="134" r="22" fill="#ccc"/>
+<text x="88" y="130" font-size="16" fill="#333" font-weight="bold">Nome do cliente</text>
+<text x="88" y="150" font-size="11" fill="#666">(11) 00000-0000</text>
+<text x="28" y="184" font-size="14" fill="#333" font-weight="bold">0</text>
+<text x="28" y="202" font-size="10" fill="#666">Pedidos</text>
+<text x="132" y="184" font-size="14" fill="#333" font-weight="bold">R$ 000</text>
+<text x="132" y="202" font-size="10" fill="#666">Total</text>
+<text x="236" y="184" font-size="14" fill="#333" font-weight="bold">R$ 00</text>
+<text x="236" y="202" font-size="10" fill="#666">Média</text>
+<rect x="16" y="228" width="77" height="56" rx="10" fill="#e6e6e6" stroke="#999"/>
+<circle cx="54" cy="248" r="8" fill="#bbb"/>
+<text x="30" y="274" font-size="10" fill="#333">WhatsApp</text>
+<rect x="99" y="228" width="77" height="56" rx="10" fill="#e6e6e6" stroke="#999"/>
+<circle cx="137" cy="248" r="8" fill="#bbb"/>
+<text x="113" y="274" font-size="10" fill="#333">Ligar</text>
+<rect x="182" y="228" width="77" height="56" rx="10" fill="#e6e6e6" stroke="#999"/>
+<circle cx="220" cy="248" r="8" fill="#bbb"/>
+<text x="196" y="274" font-size="10" fill="#333">Pedido</text>
+<rect x="265" y="228" width="77" height="56" rx="10" fill="#e6e6e6" stroke="#999"/>
+<circle cx="303" cy="248" r="8" fill="#bbb"/>
+<text x="279" y="274" font-size="10" fill="#333">Orçamento</text>
+<text x="16" y="310" font-size="13" fill="#333" font-weight="bold">Histórico de pedidos</text>
+<rect x="16" y="320" width="328" height="80" rx="10" fill="#f4f4f4" stroke="#999"/>
+<rect x="28" y="334" width="40" height="40" rx="10" fill="#ddd" stroke="#999"/>
+<text x="80" y="348" font-size="12" fill="#333" font-weight="bold">#0000 · serviços</text>
+<text x="80" y="366" font-size="11" fill="#666">Entrega DD/MM · status</text>
+<text x="270" y="348" font-size="12" fill="#333" font-weight="bold">R$ 00,00</text>
+<rect x="16" y="412" width="328" height="80" rx="10" fill="#f4f4f4" stroke="#999"/>
+<rect x="28" y="426" width="40" height="40" rx="10" fill="#ddd" stroke="#999"/>
+<text x="80" y="440" font-size="12" fill="#333" font-weight="bold">#0000 · serviços</text>
+<text x="80" y="458" font-size="11" fill="#666">Entrega DD/MM · status</text>
+<text x="270" y="440" font-size="12" fill="#333" font-weight="bold">R$ 00,00</text>
+<rect x="16" y="504" width="328" height="80" rx="10" fill="#f4f4f4" stroke="#999"/>
+<rect x="28" y="518" width="40" height="40" rx="10" fill="#ddd" stroke="#999"/>
+<text x="80" y="532" font-size="12" fill="#333" font-weight="bold">#0000 · serviços</text>
+<text x="80" y="550" font-size="11" fill="#666">Entrega DD/MM · status</text>
+<text x="270" y="532" font-size="12" fill="#333" font-weight="bold">R$ 00,00</text>
+</svg>

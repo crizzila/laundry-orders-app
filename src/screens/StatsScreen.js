@@ -5,7 +5,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import EmptyState from '../components/EmptyState';
 import StatCard from '../components/StatCard';
 import { ORDER_STATUSES } from '../constants/order-status';
-import { SERVICES } from '../constants/services';
+import { PAYMENT_METHODS } from '../constants/payment';
+import { getService } from '../constants/services';
 import { getOrders } from '../storage/order-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
@@ -21,20 +22,37 @@ function buildSummary(orders) {
     total: orders.filter((order) => order.status === status.key).length,
   }));
 
-  const byService = SERVICES.map((service) => ({
-    ...service,
-    total: orders.filter((order) => order.serviceType === service.key).length,
-  })).sort((a, b) => b.total - a.total);
+  // Quantos pedidos usaram cada serviço (um pedido pode ter vários).
+  const serviceCount = new Map();
+  orders.forEach((order) => {
+    order.items.forEach((item) => {
+      const key = item.serviceKey || item.label;
+      const current = serviceCount.get(key) || { key, label: item.label, icon: getService(item.serviceKey)?.icon, total: 0 };
+      current.total += 1;
+      serviceCount.set(key, current);
+    });
+  });
+  const topServices = Array.from(serviceCount.values())
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 3);
+
+  const paidOrders = orders.filter((order) => order.paymentStatus === 'paid');
+  const byPaymentMethod = PAYMENT_METHODS.map((method) => ({
+    ...method,
+    total: paidOrders.filter((order) => order.paymentMethod === method.key).reduce((sum, order) => sum + order.totalPrice, 0),
+  }));
 
   return {
     openCount: openOrders.length,
     readyCount: orders.filter((order) => order.status === 'ready').length,
     dueTodayCount: openOrders.filter((order) => order.dueDate === today).length,
     lateCount: openOrders.filter((order) => describeDueDate(order.dueDate).isLate).length,
-    deliveredRevenue: orders.filter((order) => order.status === 'delivered').reduce((sum, order) => sum + order.totalPrice, 0),
-    openRevenue: openOrders.reduce((sum, order) => sum + order.totalPrice, 0),
+    receivedRevenue: paidOrders.reduce((sum, order) => sum + order.totalPrice, 0),
+    pendingRevenue: orders.filter((order) => order.paymentStatus !== 'paid').reduce((sum, order) => sum + order.totalPrice, 0),
+    deliveryCount: openOrders.filter((order) => order.deliveryType === 'delivery').length,
     byStatus,
-    topService: byService[0],
+    byPaymentMethod,
+    topServices,
   };
 }
 
@@ -113,15 +131,36 @@ export default function StatsScreen({ navigation }) {
 
       <View style={styles.revenueCard}>
         <View>
-          <Text style={styles.revenueLabel}>Recebido em pedidos entregues</Text>
-          <Text style={styles.revenueValue}>{formatCurrency(summary.deliveredRevenue)}</Text>
+          <Text style={styles.revenueLabel}>Já recebido</Text>
+          <Text style={styles.revenueValue}>{formatCurrency(summary.receivedRevenue)}</Text>
         </View>
         <View style={styles.revenueDivider} />
         <View>
-          <Text style={styles.revenueLabel}>A receber (em andamento)</Text>
-          <Text style={styles.revenueSecondary}>{formatCurrency(summary.openRevenue)}</Text>
+          <Text style={styles.revenueLabel}>A receber</Text>
+          <Text style={styles.revenueSecondary}>{formatCurrency(summary.pendingRevenue)}</Text>
         </View>
       </View>
+
+      <View style={styles.methodsRow}>
+        {summary.byPaymentMethod.map((method) => (
+          <View key={method.key} style={styles.methodCard} accessibilityLabel={`${method.label}: ${formatCurrency(method.total)}`}>
+            <MaterialCommunityIcons name={method.icon} size={20} color={colors.brand} />
+            <Text style={styles.methodLabel}>{method.label}</Text>
+            <Text style={styles.methodValue} numberOfLines={1} adjustsFontSizeToFit>
+              {formatCurrency(method.total)}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      {summary.deliveryCount > 0 ? (
+        <View style={styles.deliveryBanner}>
+          <MaterialCommunityIcons name="truck-delivery-outline" size={22} color={colors.info} />
+          <Text style={styles.deliveryText}>
+            {summary.deliveryCount} {summary.deliveryCount === 1 ? 'pedido em andamento tem' : 'pedidos em andamento têm'} coleta e entrega
+          </Text>
+        </View>
+      ) : null}
 
       <Text style={styles.sectionTitle}>Pedidos por etapa</Text>
       <View style={styles.card}>
@@ -141,19 +180,29 @@ export default function StatsScreen({ navigation }) {
         ))}
       </View>
 
-      {summary.topService.total > 0 ? (
+      {summary.topServices.length > 0 ? (
         <>
-          <Text style={styles.sectionTitle}>Serviço mais pedido</Text>
-          <View style={[styles.card, styles.topService]}>
-            <View style={styles.topIcon}>
-              <MaterialCommunityIcons name={summary.topService.icon} size={26} color={colors.white} />
-            </View>
-            <View style={styles.topTexts}>
-              <Text style={styles.topName}>{summary.topService.label}</Text>
-              <Text style={styles.topDetail}>
-                {summary.topService.total} {summary.topService.total === 1 ? 'pedido' : 'pedidos'} cadastrados
-              </Text>
-            </View>
+          <Text style={styles.sectionTitle}>Serviços mais pedidos</Text>
+          <View style={styles.card}>
+            {summary.topServices.map((service, index) => (
+              <View key={service.key} style={styles.topService}>
+                <View style={[styles.topIcon, index > 0 && styles.topIconSecondary]}>
+                  <MaterialCommunityIcons
+                    name={service.icon || 'tshirt-crew-outline'}
+                    size={24}
+                    color={index === 0 ? colors.white : colors.brand}
+                  />
+                </View>
+                <View style={styles.topTexts}>
+                  <Text style={styles.topName}>
+                    {index + 1}º · {service.label}
+                  </Text>
+                  <Text style={styles.topDetail}>
+                    em {service.total} {service.total === 1 ? 'pedido' : 'pedidos'}
+                  </Text>
+                </View>
+              </View>
+            ))}
           </View>
         </>
       ) : null}
@@ -260,17 +309,58 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.small,
     color: colors.ink,
   },
+  methodsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  methodCard: {
+    flex: 1,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.rule,
+    gap: 2,
+  },
+  methodLabel: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSizes.caption,
+    color: colors.inkSoft,
+  },
+  methodValue: {
+    fontFamily: fonts.display,
+    fontSize: fontSizes.body,
+    color: colors.ink,
+  },
+  deliveryBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.infoSoft,
+  },
+  deliveryText: {
+    flex: 1,
+    fontFamily: fonts.bodySemiBold,
+    fontSize: fontSizes.small,
+    color: colors.info,
+  },
   topService: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
   },
   topIcon: {
-    width: 52,
-    height: 52,
+    width: 48,
+    height: 48,
     borderRadius: radius.md,
     backgroundColor: colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  topIconSecondary: {
+    backgroundColor: colors.mint,
   },
   topTexts: {
     flex: 1,

@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import EmptyState from '../components/EmptyState';
 import InfoRow from '../components/InfoRow';
+import PaymentBadge from '../components/PaymentBadge';
 import PrimaryButton from '../components/PrimaryButton';
 import StatusBadge from '../components/StatusBadge';
 import StatusTimeline from '../components/StatusTimeline';
-import { getNextStatus } from '../constants/order-status';
-import { getService, getUnitLabel } from '../constants/services';
+import { getNextStatus, getStatusInfo } from '../constants/order-status';
+import { PAYMENT_METHODS, getDeliveryType, getPaymentMethod } from '../constants/payment';
+import { calculateItemSubtotal, getUnitLabel } from '../constants/services';
 import { deleteOrder, getOrderById, updateOrder } from '../storage/order-storage';
 import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
-import { describeDueDate, formatCurrency, formatDateTime, formatOrderCode, formatPhone, isoDateToBr } from '../utils/format';
+import {
+  buildWhatsAppUrl,
+  describeDueDate,
+  formatCurrency,
+  formatDateTime,
+  formatOrderCode,
+  formatPhone,
+  formatQuantity,
+  isoDateToBr,
+} from '../utils/format';
+import { buildCustomerMessage } from '../utils/order-helpers';
 
 export default function OrderDetailsScreen({ route, navigation }) {
   const { orderId } = route.params;
@@ -37,16 +49,54 @@ export default function OrderDetailsScreen({ route, navigation }) {
     return unsubscribe;
   }, [navigation, orderId]);
 
-  async function handleAdvanceStatus() {
-    const nextStatus = getNextStatus(order.status);
-    if (!nextStatus) return;
+  async function saveChanges(changes, errorMessage) {
     try {
       setIsUpdating(true);
-      setOrder(await updateOrder(orderId, { status: nextStatus.key }));
+      setOrder(await updateOrder(orderId, changes));
     } catch (error) {
-      Alert.alert('Erro ao atualizar', 'Não foi possível mudar o status. Tente novamente.');
+      Alert.alert('Erro ao atualizar', errorMessage);
     } finally {
       setIsUpdating(false);
+    }
+  }
+
+  function handleAdvanceStatus() {
+    const nextStatus = getNextStatus(order.status);
+    if (!nextStatus) return;
+    saveChanges({ status: nextStatus.key }, 'Não foi possível mudar o status. Tente novamente.');
+  }
+
+  function handleReceivePayment(method) {
+    Alert.alert('Registrar pagamento?', `${formatCurrency(order.totalPrice)} recebidos via ${method.label}.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Confirmar',
+        onPress: () =>
+          saveChanges(
+            { paymentStatus: 'paid', paymentMethod: method.key, paidAt: new Date().toISOString() },
+            'Não foi possível registrar o pagamento.'
+          ),
+      },
+    ]);
+  }
+
+  function handleUndoPayment() {
+    Alert.alert('Desfazer pagamento?', 'O pedido volta para "A receber".', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Desfazer',
+        style: 'destructive',
+        onPress: () =>
+          saveChanges({ paymentStatus: 'pending', paymentMethod: null, paidAt: null }, 'Não foi possível desfazer o pagamento.'),
+      },
+    ]);
+  }
+
+  async function handleWhatsApp() {
+    try {
+      await Linking.openURL(buildWhatsAppUrl(order.customerPhone, buildCustomerMessage(order)));
+    } catch (error) {
+      Alert.alert('WhatsApp indisponível', 'Não foi possível abrir o WhatsApp neste aparelho.');
     }
   }
 
@@ -86,9 +136,11 @@ export default function OrderDetailsScreen({ route, navigation }) {
     );
   }
 
-  const service = getService(order.serviceType);
   const dueDate = describeDueDate(order.dueDate);
   const nextStatus = getNextStatus(order.status);
+  const delivery = getDeliveryType(order.deliveryType);
+  const paymentMethod = getPaymentMethod(order.paymentMethod);
+  const isPaid = order.paymentStatus === 'paid';
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -106,20 +158,57 @@ export default function OrderDetailsScreen({ route, navigation }) {
         </View>
       </View>
 
+      <Pressable
+        onPress={handleWhatsApp}
+        accessibilityRole="button"
+        accessibilityLabel={`Avisar ${order.customerName} no WhatsApp`}
+        style={({ pressed }) => [styles.whatsButton, pressed && styles.whatsPressed]}
+      >
+        <MaterialCommunityIcons name="whatsapp" size={24} color={colors.white} />
+        <View style={styles.whatsTexts}>
+          <Text style={styles.whatsTitle}>Avisar cliente no WhatsApp</Text>
+          <Text style={styles.whatsSubtitle}>Mensagem pronta para a etapa "{getStatusInfo(order.status).label}"</Text>
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.white} />
+      </Pressable>
+
       <View style={styles.card}>
         <InfoRow icon="phone-outline" label="Telefone" value={formatPhone(order.customerPhone)} />
-        <InfoRow icon={service.icon} label="Serviço" value={service.label} />
         <InfoRow
-          icon="counter"
-          label="Quantidade"
-          value={`${String(order.quantity).replace('.', ',')} ${getUnitLabel(order.serviceType, order.quantity)} × ${formatCurrency(service.price)}`}
+          icon={delivery.icon}
+          label="Entrega"
+          value={order.deliveryType === 'delivery' ? `${delivery.label} · ${order.deliveryAddress}` : delivery.label}
         />
         <InfoRow
           icon="calendar-blank-outline"
-          label="Entrega"
+          label="Data de entrega"
           value={`${isoDateToBr(order.dueDate)}${order.status !== 'delivered' ? ` · ${dueDate.text}` : ''}`}
           isLast
         />
+      </View>
+
+      <Text style={styles.sectionTitle}>Serviços</Text>
+      <View style={styles.card}>
+        {order.items.map((item, index) => (
+          <View key={`${item.serviceKey || item.label}-${index}`} style={[styles.itemRow, index > 0 && styles.itemDivider]}>
+            <View style={styles.itemTexts}>
+              <Text style={styles.itemName}>{item.label}</Text>
+              <Text style={styles.itemDetail}>
+                {formatQuantity(item.quantity)} {getUnitLabel(item, item.quantity)} × {formatCurrency(item.unitPrice)}
+              </Text>
+            </View>
+            <Text style={styles.itemValue}>{formatCurrency(calculateItemSubtotal(item))}</Text>
+          </View>
+        ))}
+        {order.deliveryFee > 0 ? (
+          <View style={[styles.itemRow, styles.itemDivider]}>
+            <View style={styles.itemTexts}>
+              <Text style={styles.itemName}>Coleta e entrega</Text>
+              <Text style={styles.itemDetail}>Taxa fixa</Text>
+            </View>
+            <Text style={styles.itemValue}>{formatCurrency(order.deliveryFee)}</Text>
+          </View>
+        ) : null}
       </View>
 
       {order.notes ? (
@@ -133,8 +222,43 @@ export default function OrderDetailsScreen({ route, navigation }) {
       ) : null}
 
       <View style={styles.totalCard}>
-        <Text style={styles.totalLabel}>Valor total</Text>
-        <Text style={styles.totalValue}>{formatCurrency(order.totalPrice)}</Text>
+        <View style={styles.totalTop}>
+          <View>
+            <Text style={styles.totalLabel}>Valor total</Text>
+            <Text style={styles.totalValue}>{formatCurrency(order.totalPrice)}</Text>
+          </View>
+          <PaymentBadge status={order.paymentStatus} />
+        </View>
+        {isPaid ? (
+          <View style={styles.paidRow}>
+            <Text style={styles.paidText}>
+              Pago{paymentMethod ? ` via ${paymentMethod.label}` : ''}
+              {order.paidAt ? ` em ${formatDateTime(order.paidAt)}` : ''}
+            </Text>
+            <Pressable onPress={handleUndoPayment} accessibilityRole="button" hitSlop={10} disabled={isUpdating}>
+              <Text style={styles.undoText}>Desfazer</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.receiveBlock}>
+            <Text style={styles.receiveLabel}>Registrar pagamento recebido</Text>
+            <View style={styles.methodRow}>
+              {PAYMENT_METHODS.map((method) => (
+                <Pressable
+                  key={method.key}
+                  onPress={() => handleReceivePayment(method)}
+                  disabled={isUpdating}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Registrar pagamento via ${method.label}`}
+                  style={({ pressed }) => [styles.methodButton, pressed && styles.methodPressed]}
+                >
+                  <MaterialCommunityIcons name={method.icon} size={18} color={colors.brandDeep} />
+                  <Text style={styles.methodText}>{method.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
       </View>
 
       <View style={styles.actions}>
@@ -151,6 +275,12 @@ export default function OrderDetailsScreen({ route, navigation }) {
             <Text style={styles.doneText}>Pedido entregue ao cliente</Text>
           </View>
         )}
+        <PrimaryButton
+          title="Gerar orçamento em PDF"
+          icon="file-document-outline"
+          variant="secondary"
+          onPress={() => navigation.navigate('QuoteForm', { fromOrderId: orderId })}
+        />
         <View style={styles.actionRow}>
           <PrimaryButton
             title="Editar"
@@ -225,12 +355,71 @@ const styles = StyleSheet.create({
   timeline: {
     marginTop: spacing.lg,
   },
+  whatsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 64,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.whatsapp,
+  },
+  whatsPressed: {
+    opacity: 0.85,
+  },
+  whatsTexts: {
+    flex: 1,
+  },
+  whatsTitle: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.body,
+    color: colors.white,
+  },
+  whatsSubtitle: {
+    fontFamily: fonts.body,
+    fontSize: fontSizes.caption,
+    color: 'rgba(255, 255, 255, 0.85)',
+  },
+  sectionTitle: {
+    fontFamily: fonts.display,
+    fontSize: fontSizes.subtitle,
+    color: colors.brandDeep,
+    marginTop: spacing.sm,
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
     borderWidth: 1,
     borderColor: colors.rule,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  itemDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.rule,
+  },
+  itemTexts: {
+    flex: 1,
+  },
+  itemName: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: fontSizes.body,
+    color: colors.ink,
+  },
+  itemDetail: {
+    fontFamily: fonts.body,
+    fontSize: fontSizes.small,
+    color: colors.inkSoft,
+  },
+  itemValue: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.body,
+    color: colors.brandDeep,
   },
   notesCard: {
     flexDirection: 'row',
@@ -255,12 +444,15 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   totalCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     padding: spacing.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.brandDeep,
+    gap: spacing.md,
+  },
+  totalTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   totalLabel: {
     fontFamily: fonts.bodySemiBold,
@@ -269,8 +461,61 @@ const styles = StyleSheet.create({
   },
   totalValue: {
     fontFamily: fonts.displayHeavy,
-    fontSize: fontSizes.title,
+    fontSize: fontSizes.title + 4,
     color: colors.white,
+  },
+  paidRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  paidText: {
+    flex: 1,
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSizes.small,
+    color: colors.mint,
+  },
+  undoText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.small,
+    color: colors.white,
+    textDecorationLine: 'underline',
+  },
+  receiveBlock: {
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  receiveLabel: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSizes.small,
+    color: colors.mint,
+  },
+  methodRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  methodButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 46,
+    borderRadius: radius.md,
+    backgroundColor: colors.mint,
+  },
+  methodPressed: {
+    backgroundColor: colors.white,
+  },
+  methodText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.small,
+    color: colors.brandDeep,
   },
   actions: {
     gap: spacing.sm,

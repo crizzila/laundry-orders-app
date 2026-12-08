@@ -1,13 +1,15 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import ItemDetailsEditor from './ItemDetailsEditor';
+
 import { colors } from '../theme/colors';
 import { radius, spacing, TOUCH_SIZE } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { formatCurrency, parseDecimal } from '../utils/format';
 
-// Linha de um serviço dentro do formulário de pedido: quantidade, subtotal e remover.
-export default function OrderItemRow({ item, error, onChangeQuantity, onRemove }) {
+// Linha de um serviço dentro do formulário de pedido: quantidade, subtotal, detalhes e remover.
+export default function OrderItemRow({ item, error, onChangeQuantity, onChangeDetails, onRemove }) {
   const quantity = parseDecimal(item.quantityText);
   const subtotal = Number.isFinite(quantity) ? quantity * item.unitPrice : 0;
 
@@ -24,6 +26,7 @@ export default function OrderItemRow({ item, error, onChangeQuantity, onRemove }
           <Text style={styles.label}>{item.label}</Text>
           <Text style={styles.unitPrice}>
             {formatCurrency(item.unitPrice)} por {item.unit}
+            {item.serviceKey ? '' : ' · avulso'}
           </Text>
         </View>
         <Pressable
@@ -67,6 +70,10 @@ export default function OrderItemRow({ item, error, onChangeQuantity, onRemove }
         </View>
         <Text style={styles.subtotal}>{formatCurrency(subtotal)}</Text>
       </View>
+
+      {onChangeDetails ? (
+        <ItemDetailsEditor item={item} itemQuantity={quantity} details={item.details || []} onChange={onChangeDetails} />
+      ) : null}
 
       {error ? (
         <View style={styles.errorRow}>

@@ -12,6 +12,7 @@ import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { describeDueDate, formatLongDate, getGreeting, onlyDigits, todayIso } from '../utils/format';
+import { detailsSearchText } from '../utils/item-details';
 
 const ALL_FILTER = 'all';
 const logo = require('../../assets/images/logo.png');
@@ -35,7 +36,9 @@ function matchesSearch(order, search) {
   return (
     order.customerName.toLowerCase().includes(term) ||
     (digits.length > 0 && order.customerPhone.includes(digits)) ||
-    (digits.length > 0 && String(order.code) === String(Number(digits)))
+    (digits.length > 0 && String(order.code) === String(Number(digits))) ||
+    order.items.some((item) => item.label.toLowerCase().includes(term)) ||
+    detailsSearchText(order.items).includes(term)
   );
 }
 
@@ -126,7 +129,7 @@ export default function HomeScreen({ navigation }) {
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Buscar por cliente, telefone ou nº"
+            placeholder="Cliente, telefone, nº, cor, marca..."
             placeholderTextColor={colors.inkMuted}
             style={styles.searchInput}
             returnKeyType="search"

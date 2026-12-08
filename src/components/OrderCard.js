@@ -7,6 +7,7 @@ import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { describeDueDate, formatCurrency, formatOrderCode } from '../utils/format';
+import { formatDetail } from '../utils/item-details';
 import { getOrderIcon, summarizeItems } from '../utils/order-helpers';
 
 export default function OrderCard({ order, onPress }) {
@@ -14,6 +15,8 @@ export default function OrderCard({ order, onPress }) {
   const isDelivered = order.status === 'delivered';
   const payment = PAYMENT_STATUSES[order.paymentStatus] || PAYMENT_STATUSES.pending;
   const isDelivery = order.deliveryType === 'delivery';
+  const allDetails = order.items.flatMap((item) => item.details || []);
+  const detailsPreview = allDetails.slice(0, 2).map(formatDetail).join(' | ');
 
   return (
     <Pressable
@@ -44,6 +47,16 @@ export default function OrderCard({ order, onPress }) {
           </View>
         </View>
 
+        {detailsPreview ? (
+          <View style={styles.detailsRow}>
+            <MaterialCommunityIcons name="tag-outline" size={13} color={colors.inkMuted} />
+            <Text style={styles.detailsText} numberOfLines={1}>
+              {detailsPreview}
+              {allDetails.length > 2 ? ` +${allDetails.length - 2}` : ''}
+            </Text>
+          </View>
+        ) : null}
+
         <View style={styles.bottomRow}>
           <View style={styles.badges}>
             <StatusBadge status={order.status} />
@@ -70,6 +83,17 @@ export default function OrderCard({ order, onPress }) {
 }
 
 const styles = StyleSheet.create({
+  detailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  detailsText: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.caption,
+    color: colors.inkSoft,
+  },
   card: {
     flexDirection: 'row',
     gap: spacing.md,

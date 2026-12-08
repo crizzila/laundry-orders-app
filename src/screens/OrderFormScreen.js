@@ -18,6 +18,7 @@ import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { brDateToIso, formatCurrency, formatPhone, formatQuantity, isoDateToBr, maskDate, onlyDigits, parseDecimal } from '../utils/format';
 import { quoteItemsToOrderItems } from '../utils/order-helpers';
+import { cleanDetails } from '../utils/item-details';
 import { NOTES_MAX_LENGTH, validateOrder } from '../utils/validate-order';
 
 const EMPTY_FORM = {
@@ -37,7 +38,7 @@ const PAYMENT_STATUS_OPTIONS = Object.values(PAYMENT_STATUSES);
 
 // No formulário a quantidade fica como texto, para o usuário poder digitar "6,5".
 function toFormItem(item) {
-  return { ...item, quantityText: formatQuantity(item.quantity) };
+  return { ...item, details: item.details || [], quantityText: formatQuantity(item.quantity) };
 }
 
 function orderToForm(order) {
@@ -127,7 +128,8 @@ export default function OrderFormScreen({ route, navigation }) {
   }
 
   function addService(service) {
-    const existingIndex = form.items.findIndex((item) => item.serviceKey === service.key);
+    // Serviço avulso (sem key) sempre vira uma linha nova.
+    const existingIndex = service.key ? form.items.findIndex((item) => item.serviceKey === service.key) : -1;
     if (existingIndex >= 0) {
       // Serviço já está no pedido: soma uma unidade em vez de duplicar a linha.
       const item = form.items[existingIndex];
@@ -144,6 +146,16 @@ export default function OrderFormScreen({ route, navigation }) {
     setForm((current) => ({
       ...current,
       items: current.items.map((item, itemIndex) => (itemIndex === index ? { ...item, quantityText } : item)),
+    }));
+    if (errors.itemErrors?.[index]) {
+      setErrors((current) => ({ ...current, itemErrors: { ...current.itemErrors, [index]: undefined } }));
+    }
+  }
+
+  function updateItemDetails(index, details) {
+    setForm((current) => ({
+      ...current,
+      items: current.items.map((item, itemIndex) => (itemIndex === index ? { ...item, details } : item)),
     }));
     if (errors.itemErrors?.[index]) {
       setErrors((current) => ({ ...current, itemErrors: { ...current.itemErrors, [index]: undefined } }));
@@ -177,7 +189,7 @@ export default function OrderFormScreen({ route, navigation }) {
     const orderData = {
       customerName: form.customerName.trim(),
       customerPhone: onlyDigits(form.customerPhone),
-      items: itemsForTotal.map(({ quantityText, ...item }) => item),
+      items: itemsForTotal.map(({ quantityText, ...item }) => ({ ...item, details: cleanDetails(item.details, item.decimal) })),
       dueDate: brDateToIso(form.dueDate),
       status: form.status,
       deliveryType: form.deliveryType,
@@ -253,6 +265,7 @@ export default function OrderFormScreen({ route, navigation }) {
             item={item}
             error={errors.itemErrors?.[index]}
             onChangeQuantity={(text) => updateItemQuantity(index, text)}
+            onChangeDetails={(details) => updateItemDetails(index, details)}
             onRemove={() => removeItem(index)}
           />
         ))}
@@ -333,15 +346,15 @@ export default function OrderFormScreen({ route, navigation }) {
         <Text style={styles.sectionTitle}>Status</Text>
         <StatusSelector value={form.status} onChange={(value) => updateField('status', value)} />
 
-        <Text style={styles.sectionTitle}>Observações</Text>
+        <Text style={styles.sectionTitle}>Observações gerais</Text>
         <View style={styles.card}>
           <FormField
-            label="Cuidados com as peças"
+            label="Vale para o pedido inteiro"
             value={form.notes}
             onChangeText={(text) => updateField('notes', text)}
             error={errors.notes}
-            hint={`${form.notes.length}/${NOTES_MAX_LENGTH} · Ex.: alérgico a amaciante, mancha na manga`}
-            placeholder="Restrições, manchas ou pedidos especiais"
+            hint={`${form.notes.length}/${NOTES_MAX_LENGTH} · Detalhes de cada peça ficam no próprio serviço, acima.`}
+            placeholder="Ex.: cliente alérgico a amaciante, entregar após as 17h"
             multiline
             maxLength={NOTES_MAX_LENGTH + 20}
           />
@@ -375,6 +388,10 @@ export default function OrderFormScreen({ route, navigation }) {
       <ServicePickerModal
         visible={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
+        onManage={() => {
+          setIsPickerOpen(false);
+          navigation.navigate('Catalog');
+        }}
         onSelect={addService}
         selectedKeys={form.items.map((item) => item.serviceKey)}
       />

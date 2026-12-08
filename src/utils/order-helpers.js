@@ -1,5 +1,6 @@
-import { getService } from '../constants/services';
+import { UNITS, getService, getUnitKey } from '../constants/services';
 import { firstName, formatCurrency, formatOrderCode, formatQuantity, isoDateToBr, onlyDigits } from './format';
+import { countDetailUnits, createDetailId, formatDetail } from './item-details';
 
 // "Lavar e passar" ou "Lavar e passar + 2 serviços"
 export function summarizeItems(items = []) {
@@ -25,7 +26,8 @@ export function summarizeQuantities(items = []) {
 export function getOrderIcon(order) {
   const first = order.items?.[0];
   const service = first ? getService(first.serviceKey) : null;
-  return service ? service.icon : 'tshirt-crew-outline';
+  if (service) return service.icon;
+  return first?.icon || 'tshirt-crew-outline';
 }
 
 // Mensagem do WhatsApp para o cliente, de acordo com a etapa do pedido.
@@ -87,30 +89,62 @@ export function buildClients(orders) {
 }
 
 // Converte os itens de um pedido em itens de orçamento (descrição, cor, quantidade e preço).
+// Itens com detalhes viram uma linha por detalhe: "Tênis – Nike Air Max, Tam. 42", cor "Preto".
 export function orderItemsToQuoteItems(items = []) {
-  return items.map((item, index) => ({
-    id: `${Date.now()}-${index}`,
-    serviceKey: item.serviceKey || null,
-    description: item.label,
-    color: '',
-    quantity: Number(item.quantity) || 1,
-    unit: item.unit,
-    unitPrice: Number(item.unitPrice) || 0,
-  }));
+  const lines = [];
+  items.forEach((item, index) => {
+    const base = {
+      serviceKey: item.serviceKey || null,
+      unit: item.unit,
+      unitPrice: Number(item.unitPrice) || 0,
+    };
+    const quantity = Number(item.quantity) || 1;
+    const details = item.details || [];
+
+    if (details.length === 0 || item.decimal) {
+      const summary = details.map(formatDetail).join('; ');
+      lines.push({ ...base, id: `${Date.now()}-${index}`, description: summary ? `${item.label} – ${summary}` : item.label, color: '', quantity });
+      return;
+    }
+
+    details.forEach((detail, detailIndex) => {
+      const { color, ...rest } = detail;
+      const extra = formatDetail({ ...rest, color: '' });
+      lines.push({
+        ...base,
+        id: `${Date.now()}-${index}-${detailIndex}`,
+        description: extra ? `${item.label} – ${extra}` : item.label,
+        color: color || '',
+        quantity: Number(detail.quantity) || 1,
+      });
+    });
+    const leftover = quantity - countDetailUnits(details);
+    if (leftover > 0) {
+      lines.push({ ...base, id: `${Date.now()}-${index}-rest`, description: item.label, color: '', quantity: leftover });
+    }
+  });
+  return lines;
 }
 
 // Converte os itens de um orçamento em itens de pedido.
 export function quoteItemsToOrderItems(items = []) {
   return items.map((item) => {
     const service = getService(item.serviceKey);
+    // Serviço do catálogo fixo, ou a unidade gravada no orçamento (peça, par, jogo, kg, m²).
+    const unitInfo = service || UNITS[getUnitKey(item.unit || 'peça')];
     return {
       serviceKey: item.serviceKey || null,
-      label: item.color ? `${item.description} (${item.color})` : item.description,
-      unit: service ? service.unit : item.unit || 'peça',
-      unitPlural: service ? service.unitPlural : item.unit === 'kg' ? 'kg' : 'peças',
-      decimal: service ? service.decimal : item.unit === 'kg' || !Number.isInteger(Number(item.quantity)),
+      label: item.description,
+      icon: service ? service.icon : undefined,
+      unit: unitInfo.unit,
+      unitPlural: unitInfo.unitPlural,
+      decimal: unitInfo.decimal || !Number.isInteger(Number(item.quantity)),
       quantity: Number(item.quantity) || 1,
       unitPrice: Number(item.unitPrice) || 0,
+      // A cor do orçamento vira um detalhe do item no pedido.
+      details: item.color
+        ? [{ id: createDetailId(), quantity: Number.isInteger(Number(item.quantity)) ? Number(item.quantity) : null, color: item.color, brand: '', model: '', size: '', note: '' }]
+        : [],
     };
   });
 }

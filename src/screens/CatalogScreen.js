@@ -7,7 +7,7 @@ import FormField from '../components/FormField';
 import PrimaryButton from '../components/PrimaryButton';
 import ServiceForm from '../components/ServiceForm';
 import { CATEGORY_ICON_OPTIONS, CUSTOM_SERVICE_ICON, getServicesByCategory } from '../constants/services';
-import useCatalog from '../hooks/useCatalog';
+import useCatalog from '../hooks/use-catalog';
 import { createCategory, deleteCategory, deleteService, saveService, updateCategory } from '../storage/catalog-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing, TOUCH_SIZE } from '../theme/spacing';

@@ -5,7 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import ServiceForm from './ServiceForm';
 import { CUSTOM_SERVICE_ICON, getServicesByCategory } from '../constants/services';
-import useCatalog from '../hooks/useCatalog';
+import useCatalog from '../hooks/use-catalog';
 import { saveService } from '../storage/catalog-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing, TOUCH_SIZE } from '../theme/spacing';
@@ -128,7 +128,7 @@ export default function ServicePickerModal({ visible, onClose, onSelect, onManag
             <View style={styles.empty}>
               <MaterialCommunityIcons name="tag-plus-outline" size={36} color={colors.inkMuted} />
               <Text style={styles.emptyText}>Nenhum serviço nesta categoria ainda.</Text>
-              <Pressable onPress={() => setMode('oneoff')} accessibilityRole="button" hitSlop={8}>
+              <Pressable onPress={() => setMode('oneoff')} accessibilityRole="button" hitSlop={12}>
                 <Text style={styles.emptyLink}>Criar um serviço</Text>
               </Pressable>
             </View>

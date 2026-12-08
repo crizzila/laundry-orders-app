@@ -7,7 +7,7 @@ import PixCard from '../components/PixCard';
 import PrimaryButton from '../components/PrimaryButton';
 import { LAVASEC_INFO, getOpenStatus, getOpeningHoursRows } from '../constants/lavasec-info';
 import { DELIVERY_FEE, getServicesByCategory } from '../constants/services';
-import useCatalog from '../hooks/useCatalog';
+import useCatalog from '../hooks/use-catalog';
 import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';

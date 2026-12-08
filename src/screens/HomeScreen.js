@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import EmptyState from '../components/EmptyState';
@@ -7,7 +7,7 @@ import FilterChip from '../components/FilterChip';
 import FloatingActionButton from '../components/FloatingActionButton';
 import OrderCard from '../components/OrderCard';
 import { ORDER_STATUSES } from '../constants/order-status';
-import { MOCK_ORDERS } from '../data/mock-orders';
+import { getOrders } from '../storage/order-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
@@ -27,9 +27,29 @@ function matchesSearch(order, search) {
 }
 
 export default function HomeScreen({ navigation }) {
-  const [orders] = useState(MOCK_ORDERS);
+  const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState(ALL_FILTER);
+
+  async function loadOrders() {
+    try {
+      setLoadError(null);
+      setOrders(await getOrders());
+    } catch (error) {
+      setLoadError('Não foi possível carregar os pedidos salvos neste aparelho.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // Carrega ao abrir a tela e sempre que ela volta a ficar visível
+  // (por exemplo, depois de salvar ou excluir um pedido).
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', loadOrders);
+    return unsubscribe;
+  }, [navigation]);
 
   // Lista exibida é calculada a partir do estado, sem criar outro estado para ela.
   const visibleOrders = useMemo(
@@ -115,7 +135,17 @@ export default function HomeScreen({ navigation }) {
           ) : null
         }
         ListEmptyComponent={
-          hasFilters ? (
+          isLoading ? (
+            <ActivityIndicator size="large" color={colors.brand} style={styles.loader} />
+          ) : loadError ? (
+            <EmptyState
+              icon="alert-circle-outline"
+              title="Algo deu errado"
+              message={loadError}
+              actionLabel="Tentar de novo"
+              onAction={loadOrders}
+            />
+          ) : hasFilters ? (
             <EmptyState
               icon="magnify"
               title="Nada encontrado"
@@ -186,6 +216,9 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.small,
     color: colors.inkSoft,
     marginBottom: spacing.md,
+  },
+  loader: {
+    marginTop: spacing.xxl,
   },
   separator: {
     height: spacing.md,

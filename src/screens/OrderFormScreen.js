@@ -7,11 +7,11 @@ import PrimaryButton from '../components/PrimaryButton';
 import StatusSelector from '../components/StatusSelector';
 import { DEFAULT_STATUS } from '../constants/order-status';
 import { SERVICES, calculateTotalPrice, getService } from '../constants/services';
-import { MOCK_ORDERS } from '../data/mock-orders';
+import { createOrder, getOrderById, updateOrder } from '../storage/order-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
-import { formatCurrency, formatPhone, isoDateToBr, maskDate } from '../utils/format';
+import { brDateToIso, formatCurrency, formatPhone, isoDateToBr, maskDate, onlyDigits } from '../utils/format';
 import { NOTES_MAX_LENGTH, parseQuantity, validateOrder } from '../utils/validate-order';
 
 const EMPTY_FORM = {
@@ -42,6 +42,7 @@ export default function OrderFormScreen({ route, navigation }) {
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
+  const [isSaving, setIsSaving] = useState(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: isEditing ? 'Editar pedido' : 'Novo pedido' });
@@ -50,9 +51,22 @@ export default function OrderFormScreen({ route, navigation }) {
   // Quando recebe um id, abre o formulário preenchido.
   useEffect(() => {
     if (!isEditing) return;
-    const order = MOCK_ORDERS.find((item) => item.id === orderId);
-    if (order) setForm(orderToForm(order));
-  }, [isEditing, orderId]);
+
+    async function loadOrder() {
+      try {
+        const order = await getOrderById(orderId);
+        if (order) {
+          setForm(orderToForm(order));
+        } else {
+          Alert.alert('Pedido não encontrado', 'Ele pode ter sido excluído.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
+        }
+      } catch (error) {
+        Alert.alert('Erro ao carregar', 'Não foi possível abrir este pedido. Tente novamente.');
+      }
+    }
+
+    loadOrder();
+  }, [isEditing, orderId, navigation]);
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -65,7 +79,7 @@ export default function OrderFormScreen({ route, navigation }) {
   const quantity = parseQuantity(form.quantity);
   const totalPrice = calculateTotalPrice(form.serviceType, quantity);
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const validationErrors = validateOrder(form, { isNewOrder: !isEditing });
     setErrors(validationErrors);
 
@@ -74,9 +88,34 @@ export default function OrderFormScreen({ route, navigation }) {
       return;
     }
 
-    Alert.alert('Pedido salvo', `${form.customerName.trim()} · ${formatCurrency(totalPrice)}`, [
-      { text: 'OK', onPress: () => navigation.goBack() },
-    ]);
+    const orderData = {
+      customerName: form.customerName.trim(),
+      customerPhone: onlyDigits(form.customerPhone),
+      serviceType: form.serviceType,
+      quantity,
+      dueDate: brDateToIso(form.dueDate),
+      status: form.status,
+      notes: form.notes.trim(),
+      totalPrice,
+    };
+
+    try {
+      setIsSaving(true);
+      if (isEditing) {
+        await updateOrder(orderId, orderData);
+      } else {
+        await createOrder(orderData);
+      }
+      Alert.alert(
+        isEditing ? 'Pedido atualizado' : 'Pedido cadastrado',
+        `${orderData.customerName} · ${formatCurrency(totalPrice)}`,
+        [{ text: 'OK', onPress: () => navigation.goBack() }]
+      );
+    } catch (error) {
+      Alert.alert('Erro ao salvar', 'Não foi possível salvar o pedido neste aparelho. Tente novamente.');
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -179,7 +218,12 @@ export default function OrderFormScreen({ route, navigation }) {
           <Text style={styles.summaryValue}>{formatCurrency(totalPrice)}</Text>
         </View>
 
-        <PrimaryButton title={isEditing ? 'Salvar alterações' : 'Cadastrar pedido'} icon="check" onPress={handleSubmit} />
+        <PrimaryButton
+          title={isSaving ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Cadastrar pedido'}
+          icon="check"
+          onPress={handleSubmit}
+          disabled={isSaving}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );

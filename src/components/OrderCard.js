@@ -2,26 +2,28 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import StatusBadge from './StatusBadge';
-import { getService, getUnitLabel } from '../constants/services';
+import { PAYMENT_STATUSES } from '../constants/payment';
 import { colors } from '../theme/colors';
 import { radius, shadow, spacing } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { describeDueDate, formatCurrency, formatOrderCode } from '../utils/format';
+import { getOrderIcon, summarizeItems } from '../utils/order-helpers';
 
 export default function OrderCard({ order, onPress }) {
-  const service = getService(order.serviceType);
   const dueDate = describeDueDate(order.dueDate);
   const isDelivered = order.status === 'delivered';
+  const payment = PAYMENT_STATUSES[order.paymentStatus] || PAYMENT_STATUSES.pending;
+  const isDelivery = order.deliveryType === 'delivery';
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Pedido ${formatOrderCode(order.code)} de ${order.customerName}`}
+      accessibilityLabel={`Pedido ${formatOrderCode(order.code)} de ${order.customerName}, ${formatCurrency(order.totalPrice)}, ${payment.label}`}
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
       <View style={styles.iconWrap}>
-        <MaterialCommunityIcons name={service.icon} size={24} color={colors.brand} />
+        <MaterialCommunityIcons name={getOrderIcon(order)} size={24} color={colors.brand} />
       </View>
 
       <View style={styles.body}>
@@ -32,12 +34,25 @@ export default function OrderCard({ order, onPress }) {
           <Text style={styles.price}>{formatCurrency(order.totalPrice)}</Text>
         </View>
 
-        <Text style={styles.meta} numberOfLines={1}>
-          {formatOrderCode(order.code)} · {service.label} · {String(order.quantity).replace('.', ',')} {getUnitLabel(order.serviceType, order.quantity)}
-        </Text>
+        <View style={styles.metaRow}>
+          <Text style={styles.meta} numberOfLines={1}>
+            {formatOrderCode(order.code)} · {summarizeItems(order.items)}
+          </Text>
+          <View style={styles.paymentTag}>
+            <MaterialCommunityIcons name={payment.icon} size={13} color={payment.color} />
+            <Text style={[styles.paymentText, { color: payment.color }]}>{payment.label}</Text>
+          </View>
+        </View>
 
         <View style={styles.bottomRow}>
-          <StatusBadge status={order.status} />
+          <View style={styles.badges}>
+            <StatusBadge status={order.status} />
+            {isDelivery ? (
+              <View style={styles.deliveryTag} accessibilityLabel="Com coleta e entrega">
+                <MaterialCommunityIcons name="truck-delivery-outline" size={14} color={colors.info} />
+              </View>
+            ) : null}
+          </View>
           {!isDelivered ? (
             <View style={styles.due}>
               <MaterialCommunityIcons
@@ -97,16 +112,44 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.brandDeep,
   },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   meta: {
+    flex: 1,
     fontFamily: fonts.body,
     fontSize: fontSizes.small,
     color: colors.inkSoft,
+  },
+  paymentTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  paymentText: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: fontSizes.caption,
   },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: spacing.xs,
+  },
+  badges: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  deliveryTag: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.infoSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   due: {
     flexDirection: 'row',

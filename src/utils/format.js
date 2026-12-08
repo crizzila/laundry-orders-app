@@ -83,3 +83,52 @@ export function formatDateTime(isoDateTime) {
   const date = new Date(isoDateTime);
   return date.toLocaleDateString('pt-BR');
 }
+
+// 6.5 -> "6,5"
+export function formatQuantity(quantity) {
+  return String(quantity).replace('.', ',');
+}
+
+// Aceita "6", "6,5" ou "6.5". Devolve NaN quando não é número.
+export function parseDecimal(text) {
+  const normalized = String(text ?? '').trim().replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(normalized)) return NaN;
+  return Number(normalized);
+}
+
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+
+// "segunda-feira, 8 de dezembro"
+export function formatLongDate(date = new Date()) {
+  return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} de ${MONTHS[date.getMonth()]}`;
+}
+
+// "São Paulo, 8 de dezembro de 2026"
+export function formatQuoteDate(isoDateTime) {
+  const date = isoDateTime ? new Date(isoDateTime) : new Date();
+  return `São Paulo, ${date.getDate()} de ${MONTHS[date.getMonth()]} de ${date.getFullYear()}`;
+}
+
+export function getGreeting(date = new Date()) {
+  const hour = date.getHours();
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+// Primeiro nome, para mensagens mais próximas.
+export function firstName(fullName) {
+  return String(fullName || '').trim().split(/\s+/)[0] || '';
+}
+
+// Link que abre uma conversa no WhatsApp com a mensagem já escrita.
+// Números brasileiros recebem o código do país (55) quando ele não foi digitado.
+export function buildWhatsAppUrl(phone, message = '') {
+  let digits = onlyDigits(phone);
+  if (digits.length === 10 || digits.length === 11) {
+    digits = `55${digits}`;
+  }
+  const text = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${digits}${text}`;
+}

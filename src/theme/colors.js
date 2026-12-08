@@ -23,4 +23,7 @@ export const colors = {
   infoSoft: '#E8F1FB',
   violet: '#6B4FA0',
   violetSoft: '#F0EBF8',
+
+  // Verde escuro do WhatsApp, com contraste suficiente para texto branco.
+  whatsapp: '#128C7E',
 };

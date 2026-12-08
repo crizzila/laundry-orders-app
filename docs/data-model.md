@@ -6,6 +6,7 @@ O app guarda dois tipos de registro no AsyncStorage, cada um em sua chave:
 | --- | --- | --- |
 | `@laundry-orders:orders` | array de **pedidos** (ordens de serviço) | `src/storage/order-storage.js` |
 | `@laundry-orders:quotes` | array de **orçamentos** | `src/storage/quote-storage.js` |
+| `@laundry-orders:catalog` | **categorias e serviços personalizados** | `src/storage/catalog-storage.js` |
 
 **Clientes** não têm uma chave própria. A tela Clientes monta a lista a partir dos pedidos, agrupando pelo telefone (`buildClients` em `src/utils/order-helpers.js`). Assim não existe cadastro duplicado para manter em dia.
 
@@ -41,6 +42,22 @@ Cada **item** do pedido guarda uma cópia do nome, da unidade e do preço do ser
 | `decimal` | `false` | `true` para kg e m² (aceita 6,5) |
 | `quantity` | `12` | maior que zero e até 200 |
 | `unitPrice` | `7` | preço por unidade |
+| `icon` | `"tshirt-crew"` | ícone do serviço (usado em serviços personalizados e avulsos) |
+| `details` | ver abaixo | lista de detalhes do item; pode ser vazia |
+
+`serviceKey` é `null` em um **serviço avulso**, criado só para aquele pedido.
+
+Cada **detalhe** descreve uma ou mais unidades do item. Todos os campos de texto são opcionais, mas pelo menos um precisa estar preenchido:
+
+| Campo do detalhe | Exemplo | Regra |
+| --- | --- | --- |
+| `id` | `"1765224100000-a1b2c"` | gerado no formulário |
+| `quantity` | `2` | quantas unidades o detalhe descreve; `null` em kg e m². A soma não passa da quantidade do item |
+| `color` | `"Branco"` | até 60 caracteres |
+| `brand` | `"Adidas"` | até 60 caracteres |
+| `model` | `"Superstar"` | até 60 caracteres |
+| `size` | `"38"` ou `"2 x 3 m"` | tamanho ou medida, até 60 caracteres |
+| `note` | `"Mancha na sola"` | outros detalhes, até 60 caracteres |
 
 ```json
 {
@@ -49,8 +66,13 @@ Cada **item** do pedido guarda uma cópia do nome, da unidade e do preço do ser
   "customerName": "Mariana Souza",
   "customerPhone": "11987654321",
   "items": [
-    { "serviceKey": "washAndIron", "label": "Lavar e passar", "unit": "peça", "unitPlural": "peças", "decimal": false, "quantity": 12, "unitPrice": 7 },
-    { "serviceKey": "comforterDouble", "label": "Edredom casal ou queen", "unit": "peça", "unitPlural": "peças", "decimal": false, "quantity": 1, "unitPrice": 60 }
+    { "serviceKey": "washAndIron", "label": "Lavar e passar", "unit": "peça", "unitPlural": "peças", "decimal": false, "quantity": 12, "unitPrice": 7, "details": [] },
+    {
+      "serviceKey": "sneakers", "label": "Tênis", "unit": "par", "unitPlural": "pares", "decimal": false, "quantity": 1, "unitPrice": 45,
+      "details": [
+        { "id": "1765224100000-a1b2c", "quantity": 1, "color": "Preto", "brand": "Nike", "model": "Air Max", "size": "42", "note": "" }
+      ]
+    }
   ],
   "deliveryType": "delivery",
   "deliveryAddress": "Rua das Flores, 120 – Jardim Bela Vista",
@@ -61,7 +83,7 @@ Cada **item** do pedido guarda uma cópia do nome, da unidade e do preço do ser
   "paymentMethod": null,
   "paidAt": null,
   "notes": "Mancha de vinho na manga direita",
-  "totalPrice": 154,
+  "totalPrice": 139,
   "fromQuoteId": null,
   "createdAt": "2026-12-08T14:30:00.000Z",
   "updatedAt": "2026-12-08T15:10:00.000Z"
@@ -77,6 +99,8 @@ Na primeira versão, cada pedido tinha um único serviço (`serviceType` + `quan
 | `serviceType` + `quantity` | um item em `items`, com `unitPrice = totalPrice / quantity` (o total não muda) |
 | sem `deliveryType` | `pickup`, `deliveryAddress: ""`, `deliveryFee: 0` |
 | sem `paymentStatus` | `paid` se o pedido já foi entregue, senão `pending` |
+
+Itens sem `details` (salvos antes dos detalhes existirem) ganham `details: []`.
 
 Na próxima vez que o pedido é salvo, ele é gravado já no formato novo.
 
@@ -110,6 +134,27 @@ Segue o modelo de orçamento em PDF que a LavaSec já usa: cliente, descrição 
 | `quantity` | `40` | maior que zero; aceita decimal (kg, m²) |
 | `unit` | `"peça"` | unidade usada na conversão para pedido |
 | `unitPrice` | `7` | aceita zero (cortesia) |
+
+## Catálogo personalizado
+
+Fica em `@laundry-orders:catalog` e guarda só o que o atendente criou. A tabela fixa continua no código. `buildCatalog()` junta as duas partes para as telas.
+
+```json
+{
+  "categories": [
+    { "key": "category-1765300000000-x1y2", "label": "Artigos de bebê", "icon": "baby-face-outline", "custom": true }
+  ],
+  "services": [
+    {
+      "key": "service-1765300100000-z9w8", "category": "category-1765300000000-x1y2",
+      "label": "Carrinho de bebê", "description": "Tecido e estrutura", "price": 80,
+      "unit": "peça", "unitPlural": "peças", "decimal": false, "icon": "tag-outline", "custom": true
+    }
+  ]
+}
+```
+
+Um serviço personalizado pode ficar em uma categoria personalizada ou em uma categoria da tabela LavaSec. Excluir uma categoria personalizada exclui também os serviços dela.
 
 ## Fluxo de status
 

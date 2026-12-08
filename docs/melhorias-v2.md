@@ -12,6 +12,9 @@ Depois da entrega da ADO 3, o app foi testado no Expo Go e no celular. A primeir
 | 6 | Clientes com histórico | Clientes, Cliente | `screens/ClientsScreen.js`, `screens/ClientDetailsScreen.js` |
 | 7 | Balcão ou coleta e entrega, com endereço e taxa | Formulário, Detalhe, Card | `constants/payment.js` (`DELIVERY_TYPES`), `components/SegmentedControl.js` |
 | 8 | Orçamentos em PDF no modelo da LavaSec, enviados pelo WhatsApp | Orçamentos, Orçamento, Novo orçamento | `screens/Quote*.js`, `utils/quote-html.js`, `utils/quote-pdf.js`, `storage/quote-storage.js` |
+| 9 | Categorias e serviços personalizados, e serviço avulso | Catálogo de serviços, janela de serviços, A LavaSec | `screens/CatalogScreen.js`, `components/ServiceForm.js`, `storage/catalog-storage.js`, `hooks/useCatalog.js` |
+| 10 | Detalhes de cada item (cor, marca, modelo, tamanho) | Formulário, Detalhe, Card, busca | `components/ItemDetailsEditor.js`, `utils/item-details.js` |
+| 11 | Chave Pix para copiar, com mensagem pronta | A LavaSec, Detalhe do pedido | `components/PixCard.js`, `utils/pix.js` |
 
 ## 1. Catálogo de serviços com categorias
 
@@ -64,7 +67,8 @@ Assim, ao abrir o app, o atendente já sabe o que precisa de atenção, antes me
 - **Link do Maps corrigido.** O link anterior era uma busca pelo endereço e caía nas casas vizinhas. Agora usa o link da própria página da LavaSec no Google Maps (`https://maps.app.goo.gl/QxHrgBzQjaAD2T7t6`).
 - **Horário de funcionamento:** tabela com os dias da semana.
 - **"Aberto agora · fecha às 19h" ou "Fechado · abre hoje às 8h"**, calculado pelo horário do celular.
-- **Botão do WhatsApp da loja:** aparece quando o número é preenchido em `lavasec-info.js`.
+- **Botão do WhatsApp da loja:** (11) 96751-8464. Abre uma conversa com a loja.
+- **Horário:** segunda a sexta, das 9h às 18h; sábado, das 9h às 15h; domingo fechado.
 - **Tabela de preços:** agrupada por categoria. Cada categoria abre e fecha ao toque, e só uma fica aberta por vez.
 - **Taxa de coleta e entrega:** informada na tela.
 
@@ -121,8 +125,86 @@ Exemplo de PDF gerado pelo app: [`images/orcamento-exemplo.pdf`](images/orcament
 | `expo-print` | transforma o HTML do orçamento em PDF (`printToFileAsync`) e abre a impressão (`printAsync`) |
 | `expo-sharing` | abre o menu de compartilhar com o PDF (`shareAsync`) |
 | `expo-file-system` | copia o PDF para um arquivo com nome legível antes de compartilhar |
+| `expo-clipboard` | copia a chave Pix e a mensagem pronta (seção 11) |
 
 A logo vai **embutida no HTML** em base64 (`src/constants/logo-base64.js`). Assim, o PDF sai completo mesmo sem internet. As fontes League Spartan e Figtree são carregadas do Google Fonts quando há conexão. Sem conexão, o PDF usa fontes parecidas do sistema.
+
+## 9. Catálogo personalizado e serviço avulso
+
+A tabela fixa nem sempre cobre tudo. Às vezes falta uma categoria inteira; às vezes é um serviço especial, feito de vez em quando. Para isso há dois caminhos:
+
+**Serviço avulso (só para este pedido ou orçamento).** Na janela "Adicionar serviço", o botão **"Serviço avulso"** abre um formulário curto:
+
+- nome e descrição;
+- unidade de cobrança (peça, par, jogo, kg ou m²);
+- preço.
+
+O serviço entra no pedido sem mexer no catálogo. Se ele for se repetir, basta ligar **"Salvar no catálogo"** e escolher a categoria.
+
+**Catálogo de serviços (fica salvo no aparelho).** A tela abre pelo botão **"Gerenciar catálogo"** na janela de serviços, ou por **"Gerenciar catálogo e categorias"** em A LavaSec. Nela é possível:
+
+- **criar categorias**, com nome e um ícone escolhido entre 16 opções. Exemplos: "Artigos de bebê", "Pet", "Estofados";
+- **renomear e excluir** categorias personalizadas;
+- **adicionar serviços** em qualquer categoria, inclusive nas da tabela LavaSec;
+- **editar e excluir** serviços personalizados.
+
+Os serviços da tabela LavaSec ficam fixos. As categorias e os serviços novos aparecem na janela de serviços, na tabela de preços de A LavaSec e nos orçamentos, marcados como "Personalizado".
+
+Excluir um serviço ou uma categoria **não altera pedidos já feitos**, porque cada item do pedido guarda uma cópia do nome, da unidade e do preço.
+
+## 10. Detalhes de cada item
+
+O campo de observações valia para o pedido inteiro. Com ele, era difícil registrar, por exemplo, "3 pares de tênis, cada um de uma marca e de um tamanho". Agora cada serviço do pedido tem **"Adicionar detalhes (cor, marca, modelo, tamanho)"**, com estes campos, todos opcionais:
+
+| Campo | Exemplo |
+| --- | --- |
+| Cor | Vermelho |
+| Marca | Nike |
+| Modelo | Air Max |
+| Tamanho / medida | 42, ou 2 x 3 m para um tapete |
+| Outros detalhes | Mancha na sola, cadarço à parte |
+
+Para itens contados por unidade (peça, par, jogo), cada detalhe diz **a quantas unidades se aplica**. Assim dá para descrever os 3 pares de uma vez ("3× Preto · Nike") ou um a um:
+
+```
+Tênis · 3 pares
+  1× Preto · Nike · Air Max · Tam. 42
+  2× Branco · Adidas · Tam. 38
+```
+
+O card mostra quantas unidades já têm detalhes ("2 de 3 pares com detalhes"). A validação não deixa os detalhes somarem mais unidades do que o item tem. Para itens em kg ou m² não há contagem de unidades: o detalhe descreve o item todo ("Vermelho · Persa · Tam. 2 x 3 m").
+
+Os detalhes aparecem em vários lugares:
+
+- **Detalhe do pedido:** abaixo de cada serviço.
+- **Lista de pedidos:** no card, em uma linha com etiqueta.
+- **Busca:** dá para procurar por "adidas" ou "vermelho" e achar o pedido na hora.
+- **Orçamento:** ao gerar o orçamento de um pedido, cada detalhe vira uma linha da tabela "Custo detalhado", com a cor na coluna Cor.
+- **Pedido vindo de orçamento:** a cor de cada linha do orçamento vira um detalhe do item.
+
+O campo de observações continua no fim do formulário, agora como **"Observações gerais"**, para o que vale para o pedido inteiro (ex.: "entregar após as 17h").
+
+## 11. Chave Pix para copiar
+
+A chave Pix da loja é o celular (11) 96751-8464. Para não precisar digitar o número toda vez:
+
+- **Em A LavaSec**, a seção **"Pix da LavaSec"** mostra a chave e dois botões:
+  - **Copiar chave:** copia só os números (`11967518464`), para colar no app do banco ou no WhatsApp;
+  - **Copiar mensagem:** copia um texto pronto com a chave, para colar na conversa.
+- **No detalhe de um pedido a receber**, o mesmo cartão aparece com a mensagem já incluindo o nome do cliente, o número do pedido e o valor. Ele também tem o botão **"Enviar Pix no WhatsApp do cliente"**, que abre a conversa com o texto pronto.
+
+Exemplo da mensagem:
+
+```
+Oi, Mariana! 💚 Aqui é da Lavanderia LavaSec 🧺✨
+Segue a nossa chave Pix (celular) para o pagamento do pedido #0042 no valor de R$ 94,00:
+
+📲 11967518464
+
+Assim que pagar, é só mandar o comprovante por aqui. Agradecemos o carinho! 🧼💧
+```
+
+A cópia usa a biblioteca `expo-clipboard`. A chave fica em `pixKey`, no arquivo `src/constants/lavasec-info.js`.
 
 ## Compatibilidade com os dados da versão 1
 
@@ -137,6 +219,9 @@ Os pedidos cadastrados na primeira versão continuam funcionando. Ao ler, `norma
 | `SegmentedControl` | `options`, `value`, `onChange` | entrega e pagamento no formulário |
 | `PaymentBadge` | `status` | card e detalhe do pedido |
 | `QuoteItemEditor` | `item`, `index`, `error`, `onChange`, `onRemove` | formulário de orçamento |
+| `ServiceForm` | `initialService`, `categories`, `showSaveToggle`, `onSubmit`, `onCancel` | catálogo e serviço avulso |
+| `ItemDetailsEditor` | `item`, `itemQuantity`, `details`, `onChange` | linha de serviço do pedido |
+| `PixCard` | `order`, `onSendWhatsApp`, `compact` | A LavaSec e detalhe do pedido |
 
 ## Wireframes das telas novas
 
@@ -144,8 +229,7 @@ Os pedidos cadastrados na primeira versão continuam funcionando. Ao ler, `norma
 | --- | --- | --- | --- | --- |
 | ![](wireframes/06-quotes.svg) | ![](wireframes/07-quote-form.svg) | ![](wireframes/08-quote-details.svg) | ![](wireframes/09-clients.svg) | ![](wireframes/10-client-details.svg) |
 
-## Pendências
+## Ajustes
 
-- **WhatsApp da loja:** preencher `whatsapp` em `src/constants/lavasec-info.js`, só com dígitos e DDD. Enquanto estiver vazio, o botão da loja não aparece na tela A LavaSec nem no rodapé do PDF.
-- **Horário de funcionamento:** os horários em `OPENING_HOURS` são provisórios (segunda a sexta, 8h–19h; sábado, 8h–14h) e devem ser confirmados.
-- **Preços:** os valores do catálogo são de referência e podem ser ajustados.
+- **Preços:** os valores do catálogo fixo são de referência e podem ser ajustados em `src/constants/services.js`. Serviços e preços novos podem ser criados direto no app, na tela Catálogo de serviços.
+- **Horário, WhatsApp e Pix:** ficam em `src/constants/lavasec-info.js`.

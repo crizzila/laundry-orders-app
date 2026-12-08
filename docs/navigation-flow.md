@@ -26,6 +26,8 @@ flowchart LR
   CDetails -- "Pedido · { prefill }" --> Form
   CDetails -- "Orçamento · { prefill }" --> QForm
   CDetails -- "card do histórico · { orderId }" --> Details
+  About -- "Gerenciar catálogo" --> Catalog["CatalogScreen"]
+  Form -. "janela de serviços → Gerenciar catálogo" .-> Catalog
 ```
 
 | Rota | Tela | Parâmetros | Título no header |
@@ -36,6 +38,9 @@ flowchart LR
 | `QuoteDetails` | `QuoteDetailsScreen` | `{ quoteId }` | Orçamento |
 | `QuoteForm` | `QuoteFormScreen` | `{ quoteId }` para editar, ou `{ fromOrderId }` / `{ prefill }` para criar já preenchido | Novo orçamento ou Editar orçamento |
 | `ClientDetails` | `ClientDetailsScreen` | `{ clientKey }` (telefone só com dígitos) | Cliente |
+| `Catalog` | `CatalogScreen` | — | Catálogo de serviços |
+
+A tela **Catálogo de serviços** abre por dois caminhos: o botão "Gerenciar catálogo e categorias" em A LavaSec, e o botão "Gerenciar catálogo" na janela de serviços dos formulários (a janela fecha antes de navegar). Ela não recebe parâmetros. Ao voltar, a janela de serviços recarrega o catálogo quando é aberta de novo.
 
 ## O que cada parâmetro faz
 

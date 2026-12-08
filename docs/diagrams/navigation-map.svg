@@ -70,5 +70,11 @@
 <path d="M660,534 L660,476" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
 <rect x="585.7" y="496.0" width="148.6" height="16" rx="4" fill="#fff"/>
 <text x="660" y="508.0" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Orçamento { prefill }</text>
+<rect x="250" y="478" width="150" height="52" rx="10" fill="#fff" stroke="#0E7C72" stroke-width="1.5"/>
+<text x="325.0" y="500.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#0A4F49">Catálogo</text>
+<text x="325.0" y="518.0" text-anchor="middle" font-size="11" fill="#5B7471">CatalogScreen</text>
+<path d="M194,504 L250,504" stroke="#5B7471" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="260.6" y="535" width="128.8" height="16" rx="4" fill="#fff"/>
+<text x="325" y="547" text-anchor="middle" font-size="11" fill="#15302D" font-family="Consolas, monospace">Gerenciar catálogo</text>
 <text x="24" y="612" font-size="11" fill="#5B7471">Salvar → goBack() ou replace(); Excluir pede confirmação em Alert e volta. As telas recarregam os dados ao ganhar foco.</text>
 </svg>

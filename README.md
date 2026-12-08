@@ -14,10 +14,13 @@ App mobile em React Native com Expo para a **Lavanderia LavaSec** cadastrar e ac
 
 - cadastra, lista, mostra, edita e exclui pedidos, com dados salvos no próprio celular;
 - monta cada pedido com vários serviços de um catálogo de 22 itens em 5 categorias (roupas do dia a dia, sociais, cama e banho, tênis e tapetes, extras), cobrados por peça, par, jogo, kg ou m²;
+- permite criar **categorias e serviços próprios** no app, ou lançar um **serviço avulso** só para aquele pedido;
+- registra **detalhes de cada item** (cor, marca, modelo, tamanho e outros), por unidade ou para o item todo, e encontra o pedido pela busca ("adidas", "vermelho");
 - busca por cliente, telefone ou número do pedido e filtra por status;
 - acompanha cada pedido em cinco etapas: Recebido → Lavando → Passando → Pronto → Entregue;
 - registra **retirada no balcão ou coleta e entrega** (com endereço e taxa) e o **pagamento** (a receber ou pago via Pix, Dinheiro ou Cartão);
 - **avisa o cliente no WhatsApp** com uma mensagem pronta para a etapa do pedido;
+- copia a **chave Pix** da loja (ou uma mensagem pronta com ela) e envia o Pix no WhatsApp do cliente;
 - gera **orçamentos em PDF** no modelo da LavaSec, envia pelo WhatsApp e transforma o orçamento aprovado em pedido;
 - lista os **clientes** com histórico de pedidos, total gasto e atalhos para WhatsApp, ligação, novo pedido e novo orçamento;
 - abre com uma saudação e o resumo do dia (em andamento, prontos, para hoje e atrasados);
@@ -93,6 +96,7 @@ O app usa React Navigation com um **stack navigator** na raiz e **cinco abas inf
 | `QuoteDetails` | `QuoteDetailsScreen` | `quoteId` (obrigatório) | Orçamento |
 | `QuoteForm` | `QuoteFormScreen` | `quoteId`, `fromOrderId` ou `prefill` (opcionais) | Novo orçamento / Editar orçamento |
 | `ClientDetails` | `ClientDetailsScreen` | `clientKey` (obrigatório) | Cliente |
+| `Catalog` | `CatalogScreen` | — | Catálogo de serviços |
 
 ```jsx
 // HomeScreen.js
@@ -145,13 +149,18 @@ src/
     QuoteItemEditor.js      linha do "Custo detalhado" do orçamento
     SegmentedControl.js     escolha entre duas ou mais opções
     PaymentBadge.js         etiqueta "Pago" ou "A receber"
+    ServiceForm.js          formulário de serviço personalizado ou avulso
+    ItemDetailsEditor.js    detalhes de cada item (cor, marca, modelo, tamanho)
+    PixCard.js              chave Pix com botões de copiar
   constants/
     order-status.js         etapas do pedido, cores e ícones
     services.js             catálogo de serviços, categorias e preços
     payment.js              situações e formas de pagamento, tipos de entrega
     quote-status.js         situações do orçamento
-    lavasec-info.js         endereço, Instagram, WhatsApp, horário e link do mapa
+    lavasec-info.js         endereço, Instagram, WhatsApp, Pix, horário e link do mapa
     logo-base64.js          logo embutida no PDF do orçamento
+  hooks/
+    useCatalog.js           catálogo fixo + personalizado
   navigation/
     AppNavigator.js         stack + abas
   screens/
@@ -163,11 +172,13 @@ src/
     QuoteDetailsScreen.js   enviar PDF, imprimir, virar pedido
     ClientsScreen.js        lista de clientes
     ClientDetailsScreen.js  histórico e atalhos do cliente
+    CatalogScreen.js        categorias e serviços personalizados
     StatsScreen.js          resumo (tela livre)
     AboutScreen.js          página da LavaSec (tela livre)
   storage/
     order-storage.js        pedidos no AsyncStorage (com migração da versão 1)
     quote-storage.js        orçamentos no AsyncStorage
+    catalog-storage.js      categorias e serviços criados no app
   theme/
     colors.js               cores da marca
     spacing.js              espaçamentos, raios, sombra e área de toque
@@ -179,18 +190,21 @@ src/
     order-helpers.js        resumo de itens, mensagem do WhatsApp e lista de clientes
     quote-html.js           HTML do orçamento no modelo da LavaSec
     quote-pdf.js            gera, compartilha e imprime o PDF
+    item-details.js         campos e formatação dos detalhes de cada item
+    pix.js                  chave Pix e mensagem pronta
 ```
 
 ## Persistência
 
-Os dados são salvos com `@react-native-async-storage/async-storage`, em JSON, em duas chaves:
+Os dados são salvos com `@react-native-async-storage/async-storage`, em JSON, em três chaves:
 
 | Chave | Conteúdo | Arquivo |
 | --- | --- | --- |
 | `@laundry-orders:orders` | pedidos | [`src/storage/order-storage.js`](src/storage/order-storage.js) |
 | `@laundry-orders:quotes` | orçamentos | [`src/storage/quote-storage.js`](src/storage/quote-storage.js) |
+| `@laundry-orders:catalog` | categorias e serviços personalizados | [`src/storage/catalog-storage.js`](src/storage/catalog-storage.js) |
 
-As telas só chamam as funções desses dois arquivos:
+As telas só chamam as funções desses arquivos:
 
 | Função | O que faz |
 | --- | --- |
@@ -200,6 +214,7 @@ As telas só chamam as funções desses dois arquivos:
 | `updateOrder(orderId, changes)` | altera um pedido e atualiza `updatedAt` |
 | `deleteOrder(orderId)` | remove um pedido |
 | `getQuotes()`, `getQuoteById()`, `createQuote()`, `updateQuote()`, `deleteQuote()` | o mesmo para os orçamentos, com numeração própria |
+| `getCustomCatalog()`, `createCategory()`, `saveService()`, `deleteCategory()`, `deleteService()` | categorias e serviços criados pelo atendente |
 
 Os clientes não têm chave própria: a aba Clientes agrupa os pedidos pelo telefone.
 
@@ -212,7 +227,14 @@ Formato de um pedido (os campos, o orçamento e a migração estão em [`docs/da
   "customerName": "Mariana Souza",
   "customerPhone": "11987654321",
   "items": [
-    { "serviceKey": "washAndIron", "label": "Lavar e passar", "unit": "peça", "unitPlural": "peças", "decimal": false, "quantity": 12, "unitPrice": 7 }
+    { "serviceKey": "washAndIron", "label": "Lavar e passar", "unit": "peça", "unitPlural": "peças", "decimal": false, "quantity": 12, "unitPrice": 7, "details": [] },
+    {
+      "serviceKey": "sneakers", "label": "Tênis", "unit": "par", "unitPlural": "pares", "decimal": false, "quantity": 2, "unitPrice": 45,
+      "details": [
+        { "id": "1765224100000-a1b2c", "quantity": 1, "color": "Preto", "brand": "Nike", "model": "Air Max", "size": "42", "note": "" },
+        { "id": "1765224100001-d3e4f", "quantity": 1, "color": "Branco", "brand": "Adidas", "model": "", "size": "38", "note": "" }
+      ]
+    }
   ],
   "deliveryType": "delivery",
   "deliveryAddress": "Rua das Flores, 120 – Jardim Bela Vista",
@@ -222,7 +244,7 @@ Formato de um pedido (os campos, o orçamento e a migração estão em [`docs/da
   "paymentStatus": "pending",
   "paymentMethod": null,
   "notes": "Mancha de vinho na manga direita",
-  "totalPrice": 94,
+  "totalPrice": 184,
   "createdAt": "2026-12-08T14:30:00.000Z",
   "updatedAt": "2026-12-08T15:10:00.000Z"
 }
@@ -238,6 +260,7 @@ Toda leitura e gravação nas telas fica dentro de `try/catch`. Se algo falhar, 
 - **Prazo em linguagem natural:** "Entrega hoje", "Entrega amanhã" e "Atrasado 1 dia" (em vermelho) no lugar de só a data.
 - **Formulário guiado:** campos em blocos, serviço escolhido por cartões com ícone e preço, máscaras de telefone e data, teclado adequado a cada campo, total calculado na hora, erro logo abaixo do campo e `Alert` de confirmação ao salvar.
 - **Segurança contra engano:** excluir pede confirmação em um `Alert` com "Cancelar" e "Excluir".
+- **Liberdade para o balcão:** o atendente não fica preso à tabela. Ele pode criar categorias e serviços, lançar um serviço avulso e descrever cada peça com cor, marca, modelo e tamanho. Isso facilita achar a peça certa na hora da entrega.
 - **Menos digitação:** serviços escolhidos de um catálogo com preço, atalhos do cliente que já abrem pedido e orçamento preenchidos, e orçamento aprovado que vira pedido com um toque.
 - **WhatsApp no centro:** a lavanderia conversa com os clientes pelo WhatsApp, então o aviso de etapa e o envio do orçamento em PDF abrem direto o app, com a mensagem ou o arquivo prontos. Nada é enviado sem o atendente confirmar.
 - **Orçamento com a cara da LavaSec:** o PDF segue o modelo que a lavanderia já mandava aos clientes, com logo, cores e tabela "Custo detalhado", e funciona sem internet.

@@ -29,7 +29,15 @@
           "backgroundColor": "#0E7C72"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A LavaSec usa suas fotos para anexar imagens das peças aos pedidos.",
+          "cameraPermission": "A LavaSec usa a câmera para fotografar as peças ao registrar um pedido.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

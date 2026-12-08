@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif">
+<rect x="1" y="1" width="358" height="738" rx="28" fill="#fff" stroke="#333" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="34" rx="28" fill="#eee"/><text x="24" y="24" font-size="11" fill="#666">9:41</text>
+<rect x="1" y="35" width="358" height="52" fill="#ddd"/>
+<text x="18" y="68" font-size="18" fill="#333">&#8592;</text>
+<text x="48" y="68" font-size="16" font-weight="bold" fill="#222">Novo pedido</text>
+<text x="16" y="108" font-size="13" fill="#333" font-weight="bold">Serviços</text>
+<text x="290" y="108" font-size="11" fill="#666">1 serviço</text>
+<rect x="16" y="116" width="328" height="446" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="28" y="140" font-size="14" fill="#333" font-weight="bold">Tênis</text>
+<text x="28" y="156" font-size="11" fill="#666">R$ 45,00 por par</text>
+<text x="322" y="140" font-size="14" fill="#c0392b" font-weight="bold">×</text>
+<rect x="28" y="168" width="36" height="32" rx="6" fill="#e6e6e6" stroke="#999"/>
+<text x="40" y="188.0" font-size="14" fill="#444">−</text>
+<rect x="70" y="168" width="56" height="32" rx="6" fill="#f4f4f4" stroke="#999"/>
+<text x="82" y="188.0" font-size="13" fill="#444">3</text>
+<rect x="132" y="168" width="36" height="32" rx="6" fill="#e6e6e6" stroke="#999"/>
+<text x="144" y="188.0" font-size="14" fill="#444">+</text>
+<text x="176" y="189" font-size="11" fill="#666">pares</text>
+<text x="262" y="190" font-size="13" fill="#333" font-weight="bold">R$ 135,00</text>
+<line x1="28" y1="214" x2="332" y2="214" stroke="#bbb"/>
+<text x="28" y="232" font-size="10" fill="#666" font-weight="bold">DETALHES</text>
+<rect x="28" y="240" width="304" height="28" rx="6" fill="#eee" stroke="#999"/>
+<text x="40" y="258.0" font-size="11" fill="#444">1×  Preto · Nike · Air Max · Tam. 42</text>
+<rect x="28" y="272" width="304" height="28" rx="6" fill="#eee" stroke="#999"/>
+<text x="40" y="290.0" font-size="11" fill="#444">2×  Branco · Adidas · Tam. 38</text>
+<text x="28" y="318" font-size="11" fill="#333" font-weight="bold">+ Adicionar outro detalhe</text>
+<text x="28" y="336" font-size="10" fill="#888">3 de 3 pares com detalhes</text>
+<line x1="28" y1="350" x2="332" y2="350" stroke="#bbb"/>
+<text x="28" y="368" font-size="10" fill="#666" font-weight="bold">FOTOS (OPCIONAL)</text>
+<rect x="28" y="378" width="72" height="72" rx="8" fill="#ddd" stroke="#999"/>
+<path d="M42,434 L58,412 L70,426 L78,418 L88,434 Z" fill="#bbb"/>
+<circle cx="78" cy="398" r="6" fill="#bbb"/>
+<circle cx="96" cy="382" r="9" fill="#c0392b"/>
+<text x="92.5" y="386" font-size="11" fill="#fff" font-weight="bold">×</text>
+<rect x="110" y="378" width="72" height="72" rx="8" fill="#ddd" stroke="#999"/>
+<path d="M124,434 L140,412 L152,426 L160,418 L170,434 Z" fill="#bbb"/>
+<circle cx="160" cy="398" r="6" fill="#bbb"/>
+<circle cx="178" cy="382" r="9" fill="#c0392b"/>
+<text x="174.5" y="386" font-size="11" fill="#fff" font-weight="bold">×</text>
+<rect x="192" y="378" width="72" height="72" rx="8" fill="#ddd" stroke="#999"/>
+<path d="M206,434 L222,412 L234,426 L242,418 L252,434 Z" fill="#bbb"/>
+<circle cx="242" cy="398" r="6" fill="#bbb"/>
+<circle cx="260" cy="382" r="9" fill="#c0392b"/>
+<text x="256.5" y="386" font-size="11" fill="#fff" font-weight="bold">×</text>
+<rect x="28" y="462" width="96" height="34" rx="17" fill="#f4f4f4" stroke="#999"/>
+<text x="40" y="483.0" font-size="11" fill="#444">[cam] Câmera</text>
+<rect x="132" y="462" width="96" height="34" rx="17" fill="#f4f4f4" stroke="#999"/>
+<text x="144" y="483.0" font-size="11" fill="#444">[img] Galeria</text>
+<text x="296" y="484" font-size="11" fill="#888">3/6</text>
+<text x="28" y="524" font-size="10" fill="#888">Toque na foto para ver em tela cheia.</text>
+<text x="28" y="542" font-size="10" fill="#888">O × remove a foto ao salvar o pedido.</text>
+<rect x="16" y="574" width="328" height="40" rx="10" fill="#e6e6e6" stroke="#999"/>
+<text x="28" y="598.0" font-size="12" fill="#444">+ Adicionar outro serviço</text>
+<text x="16" y="640" font-size="11" fill="#666">Entrega · Pagamento · Status · Observações gerais</text>
+<rect x="16" y="680" width="328" height="44" rx="10" fill="#ccc" stroke="#999"/>
+<text x="28" y="706.0" font-size="12" fill="#444">Salvar pedido</text>
+</svg>

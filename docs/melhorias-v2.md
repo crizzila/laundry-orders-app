@@ -15,6 +15,9 @@ Depois da entrega da ADO 3, o app foi testado no Expo Go e no celular. A primeir
 | 9 | Categorias e serviços personalizados, e serviço avulso | Catálogo de serviços, janela de serviços, A LavaSec | `screens/CatalogScreen.js`, `components/ServiceForm.js`, `storage/catalog-storage.js`, `hooks/useCatalog.js` |
 | 10 | Detalhes de cada item (cor, marca, modelo, tamanho) | Formulário, Detalhe, Card, busca | `components/ItemDetailsEditor.js`, `utils/item-details.js` |
 | 11 | Chave Pix para copiar, com mensagem pronta | A LavaSec, Detalhe do pedido | `components/PixCard.js`, `utils/pix.js` |
+| 12 | Fotos das peças pela câmera ou galeria (opcional) | Formulário, Detalhe, Card | `components/ItemPhotos.js`, `components/PhotoViewer.js`, `storage/photo-storage.js` |
+
+A ordem em que cada melhoria entrou, e o motivo de cada uma, está em [`evolucao-do-projeto.md`](evolucao-do-projeto.md).
 
 ## 1. Catálogo de serviços com categorias
 
@@ -126,6 +129,7 @@ Exemplo de PDF gerado pelo app: [`images/orcamento-exemplo.pdf`](images/orcament
 | `expo-sharing` | abre o menu de compartilhar com o PDF (`shareAsync`) |
 | `expo-file-system` | copia o PDF para um arquivo com nome legível antes de compartilhar |
 | `expo-clipboard` | copia a chave Pix e a mensagem pronta (seção 11) |
+| `expo-image-picker` | abre a câmera e a galeria para as fotos das peças (seção 12) |
 
 A logo vai **embutida no HTML** em base64 (`src/constants/logo-base64.js`). Assim, o PDF sai completo mesmo sem internet. As fontes League Spartan e Figtree são carregadas do Google Fonts quando há conexão. Sem conexão, o PDF usa fontes parecidas do sistema.
 
@@ -206,6 +210,41 @@ Assim que pagar, é só mandar o comprovante por aqui. Agradecemos o carinho! �
 
 A cópia usa a biblioteca `expo-clipboard`. A chave fica em `pixKey`, no arquivo `src/constants/lavasec-info.js`.
 
+## 12. Fotos das peças
+
+**Por quê:** a foto mostra na hora qual é a peça do cliente. Ela também registra como a peça chegou (cor exata, mancha, estrago), o que ajuda na entrega e evita discussão depois. Na prática, o atendente fotografa o tênis ou o tapete enquanto monta a notinha.
+
+**Como usar:** cada serviço do formulário de pedido tem a seção de fotos, logo abaixo dos detalhes.
+
+1. Toque em **Câmera** para fotografar a peça na hora, ou em **Galeria** para escolher fotos já tiradas (dá para marcar várias de uma vez).
+2. As fotos aparecem em miniatura. Tocar em uma abre a foto em tela cheia, com setas para passar entre elas.
+3. O **×** vermelho remove a foto (com confirmação).
+4. Ao salvar o pedido, as fotos ficam guardadas junto com ele.
+
+As fotos são **opcionais**: nenhum pedido exige foto, e a validação do formulário não muda. O limite é de **6 fotos por serviço**.
+
+**Onde as fotos aparecem:**
+- **Detalhe do pedido:** miniaturas abaixo de cada serviço, que abrem em tela cheia com o nome do serviço, a data e a hora da foto.
+- **Lista de pedidos:** etiqueta com um ícone de câmera e o número de fotos do pedido.
+
+![Item com detalhes e fotos](wireframes/11-order-item-details-photos.svg)
+
+**Como as fotos são guardadas:**
+
+- A câmera e a galeria devolvem um arquivo temporário. `photo-storage.js` copia esse arquivo para a pasta `order-photos/` dentro da área do app (`documentDirectory`), que não é apagada quando o app fecha.
+- O pedido guarda só o endereço do arquivo (`uri`), nunca a imagem. Assim o AsyncStorage continua leve.
+- As fotos são comprimidas (qualidade 0,6) e ficam com algumas centenas de KB cada.
+- **Limpeza automática:** sempre que a lista de pedidos é carregada, `cleanupOrphanPhotos()` apaga da pasta as fotos que nenhum pedido usa mais. São fotos removidas na edição, tiradas em um formulário que não foi salvo, ou de pedidos excluídos.
+- As fotos **ficam só neste aparelho**, como o resto dos dados. Elas não vão para o PDF do orçamento nem para nenhum servidor.
+
+**Permissões:** na primeira vez, o Android ou o iOS pede acesso à câmera ou às fotos. Os textos desse pedido estão no plugin `expo-image-picker` do `app.json`. O app **não** pede acesso ao microfone. Se o acesso for negado, um aviso explica o motivo e oferece o botão "Abrir configurações".
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/storage/photo-storage.js` | abre câmera e galeria, copia as fotos para a pasta do app e apaga as que sobraram |
+| `src/components/ItemPhotos.js` | miniaturas, botões Câmera e Galeria, remover foto |
+| `src/components/PhotoViewer.js` | foto em tela cheia, com setas |
+
 ## Compatibilidade com os dados da versão 1
 
 Os pedidos cadastrados na primeira versão continuam funcionando. Ao ler, `normalizeOrder()` converte cada um para o formato novo, sem mudar o valor total. Os detalhes estão em [`data-model.md`](data-model.md#migração-dos-pedidos-antigos).
@@ -222,12 +261,14 @@ Os pedidos cadastrados na primeira versão continuam funcionando. Ao ler, `norma
 | `ServiceForm` | `initialService`, `categories`, `showSaveToggle`, `onSubmit`, `onCancel` | catálogo e serviço avulso |
 | `ItemDetailsEditor` | `item`, `itemQuantity`, `details`, `onChange` | linha de serviço do pedido |
 | `PixCard` | `order`, `onSendWhatsApp`, `compact` | A LavaSec e detalhe do pedido |
+| `ItemPhotos` | `item`, `photos`, `onChange` (sem ele, só exibe) | linha de serviço do pedido e detalhe do pedido |
+| `PhotoViewer` | `photos`, `initialIndex`, `title`, `visible`, `onClose` | dentro de `ItemPhotos` |
 
 ## Wireframes das telas novas
 
-| Orçamentos | Novo orçamento | Orçamento | Clientes | Cliente |
-| --- | --- | --- | --- | --- |
-| ![](wireframes/06-quotes.svg) | ![](wireframes/07-quote-form.svg) | ![](wireframes/08-quote-details.svg) | ![](wireframes/09-clients.svg) | ![](wireframes/10-client-details.svg) |
+| Orçamentos | Novo orçamento | Orçamento | Clientes | Cliente | Item com detalhes e fotos |
+| --- | --- | --- | --- | --- | --- |
+| ![](wireframes/06-quotes.svg) | ![](wireframes/07-quote-form.svg) | ![](wireframes/08-quote-details.svg) | ![](wireframes/09-clients.svg) | ![](wireframes/10-client-details.svg) | ![](wireframes/11-order-item-details-photos.svg) |
 
 ## Ajustes
 

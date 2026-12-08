@@ -86,7 +86,7 @@ Os testes no celular mostraram o que faltava para o uso real no balcão. A vers�
 - **Aba Clientes**, com o histórico de cada um.
 - **Orçamentos em PDF** no modelo da LavaSec, enviados pelo WhatsApp.
 
-Os detalhes estão em [`melhorias-v2.md`](melhorias-v2.md).
+Depois vieram as categorias e serviços personalizados, os detalhes por item (cor, marca, modelo, tamanho), o cartão Pix e as fotos das peças pela câmera. Os detalhes estão em [`melhorias-v2.md`](melhorias-v2.md), e a linha do tempo completa em [`evolucao-do-projeto.md`](evolucao-do-projeto.md).
 
 | Orçamentos | Orçamento | PDF gerado | Clientes | Cliente |
 | --- | --- | --- | --- | --- |

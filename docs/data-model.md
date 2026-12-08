@@ -44,8 +44,19 @@ Cada **item** do pedido guarda uma cópia do nome, da unidade e do preço do ser
 | `unitPrice` | `7` | preço por unidade |
 | `icon` | `"tshirt-crew"` | ícone do serviço (usado em serviços personalizados e avulsos) |
 | `details` | ver abaixo | lista de detalhes do item; pode ser vazia |
+| `photos` | ver abaixo | fotos da peça; opcional, até 6 por item |
 
 `serviceKey` é `null` em um **serviço avulso**, criado só para aquele pedido.
+
+Cada **foto** guarda só o endereço do arquivo, nunca a imagem. O arquivo fica na pasta `order-photos/` do app:
+
+| Campo da foto | Exemplo | Regra |
+| --- | --- | --- |
+| `id` | `"1765224200000-k3l4m"` | gerado ao anexar |
+| `uri` | `"file:///.../order-photos/1765224200000-k3l4m.jpg"` | arquivo copiado para a pasta permanente do app |
+| `createdAt` | `"2026-12-08T14:31:00.000Z"` | quando a foto foi anexada |
+
+Arquivos da pasta que nenhum pedido usa são apagados por `cleanupOrphanPhotos()` quando a lista de pedidos carrega.
 
 Cada **detalhe** descreve uma ou mais unidades do item. Todos os campos de texto são opcionais, mas pelo menos um precisa estar preenchido:
 
@@ -100,7 +111,7 @@ Na primeira versão, cada pedido tinha um único serviço (`serviceType` + `quan
 | sem `deliveryType` | `pickup`, `deliveryAddress: ""`, `deliveryFee: 0` |
 | sem `paymentStatus` | `paid` se o pedido já foi entregue, senão `pending` |
 
-Itens sem `details` (salvos antes dos detalhes existirem) ganham `details: []`.
+Itens sem `details` ou `photos` (salvos antes de esses campos existirem) ganham `details: []` e `photos: []`.
 
 Na próxima vez que o pedido é salvo, ele é gravado já no formato novo.
 

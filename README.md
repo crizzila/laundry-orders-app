@@ -16,6 +16,7 @@ App mobile em React Native com Expo para a **Lavanderia LavaSec** cadastrar e ac
 - monta cada pedido com vários serviços de um catálogo de 22 itens em 5 categorias (roupas do dia a dia, sociais, cama e banho, tênis e tapetes, extras), cobrados por peça, par, jogo, kg ou m²;
 - permite criar **categorias e serviços próprios** no app, ou lançar um **serviço avulso** só para aquele pedido;
 - registra **detalhes de cada item** (cor, marca, modelo, tamanho e outros), por unidade ou para o item todo, e encontra o pedido pela busca ("adidas", "vermelho");
+- anexa **fotos das peças** pela câmera ou pela galeria (opcional, até 6 por serviço), para reconhecer a peça e registrar como ela chegou;
 - busca por cliente, telefone ou número do pedido e filtra por status;
 - acompanha cada pedido em cinco etapas: Recebido → Lavando → Passando → Pronto → Entregue;
 - registra **retirada no balcão ou coleta e entrega** (com endereço e taxa) e o **pagamento** (a receber ou pago via Pix, Dinheiro ou Cartão);
@@ -27,7 +28,7 @@ App mobile em React Native com Expo para a **Lavanderia LavaSec** cadastrar e ac
 - mostra um resumo com valores recebidos e a receber, formas de pagamento e serviços mais pedidos;
 - traz a página da LavaSec com horário, "aberto agora", rota no Google Maps, Instagram e tabela de preços.
 
-As mudanças feitas depois da ADO 3 estão explicadas em [`docs/melhorias-v2.md`](docs/melhorias-v2.md).
+As mudanças feitas depois da ADO 3 estão explicadas em [`docs/melhorias-v2.md`](docs/melhorias-v2.md). A linha do tempo do projeto, com o motivo de cada etapa, está em [`docs/evolucao-do-projeto.md`](docs/evolucao-do-projeto.md).
 
 ## Telas
 
@@ -124,11 +125,12 @@ docs/
   ado-2.md                  tema, wireframes e componentes
   ado-3.md                  navegação, lista, formulário e análise de UX
   melhorias-v2.md           o que mudou depois da ADO 3
+  evolucao-do-projeto.md    linha do tempo do projeto, etapa por etapa
   data-model.md             modelo do dado (pedido, orçamento e migração)
   navigation-flow.md        fluxo de navegação
   diagrams/                 mapa de navegação e fluxo do orçamento
   images/                   exemplo de orçamento em PDF
-  wireframes/               wireframes das 10 telas
+  wireframes/               wireframes das telas e do item com detalhes e fotos
   prints/                   prints do app instalado
 src/
   components/               componentes reutilizáveis com props
@@ -152,6 +154,8 @@ src/
     ServiceForm.js          formulário de serviço personalizado ou avulso
     ItemDetailsEditor.js    detalhes de cada item (cor, marca, modelo, tamanho)
     PixCard.js              chave Pix com botões de copiar
+    ItemPhotos.js           fotos da peça: câmera, galeria e miniaturas
+    PhotoViewer.js          foto em tela cheia
   constants/
     order-status.js         etapas do pedido, cores e ícones
     services.js             catálogo de serviços, categorias e preços
@@ -179,6 +183,7 @@ src/
     order-storage.js        pedidos no AsyncStorage (com migração da versão 1)
     quote-storage.js        orçamentos no AsyncStorage
     catalog-storage.js      categorias e serviços criados no app
+    photo-storage.js        câmera, galeria e pasta de fotos dos pedidos
   theme/
     colors.js               cores da marca
     spacing.js              espaçamentos, raios, sombra e área de toque
@@ -217,6 +222,8 @@ As telas só chamam as funções desses arquivos:
 | `getCustomCatalog()`, `createCategory()`, `saveService()`, `deleteCategory()`, `deleteService()` | categorias e serviços criados pelo atendente |
 
 Os clientes não têm chave própria: a aba Clientes agrupa os pedidos pelo telefone.
+
+As **fotos das peças** não ficam no AsyncStorage. Elas são copiadas para a pasta `order-photos/` do app, e o pedido guarda só o endereço de cada arquivo. Fotos que nenhum pedido usa são apagadas quando a lista de pedidos carrega.
 
 Formato de um pedido (os campos, o orçamento e a migração estão em [`docs/data-model.md`](docs/data-model.md)):
 

@@ -11,13 +11,50 @@ export const SERVICE_CATEGORIES = [
 ];
 
 // unit: como o serviço é cobrado. decimal: aceita quantidade quebrada (ex.: 6,5 kg).
-const UNITS = {
+export const UNITS = {
   piece: { unit: 'peça', unitPlural: 'peças', decimal: false },
   pair: { unit: 'par', unitPlural: 'pares', decimal: false },
   set: { unit: 'jogo', unitPlural: 'jogos', decimal: false },
   kilo: { unit: 'kg', unitPlural: 'kg', decimal: true },
   squareMeter: { unit: 'm²', unitPlural: 'm²', decimal: true },
 };
+
+// Opções de unidade nos formulários de serviço personalizado e avulso.
+export const UNIT_OPTIONS = [
+  { key: 'piece', label: 'Peça' },
+  { key: 'pair', label: 'Par' },
+  { key: 'set', label: 'Jogo' },
+  { key: 'kilo', label: 'Kg' },
+  { key: 'squareMeter', label: 'm²' },
+];
+
+export function getUnitKey(unit) {
+  const entry = Object.entries(UNITS).find(([, info]) => info.unit === unit);
+  return entry ? entry[0] : 'piece';
+}
+
+// Ícones que o atendente pode escolher para uma categoria nova.
+export const CATEGORY_ICON_OPTIONS = [
+  'tag-outline',
+  'star-outline',
+  'tshirt-crew-outline',
+  'hanger',
+  'shoe-sneaker',
+  'bed-outline',
+  'rug',
+  'bag-personal-outline',
+  'baby-face-outline',
+  'dog',
+  'car-outline',
+  'sofa-outline',
+  'curtains',
+  'briefcase-outline',
+  'heart-outline',
+  'snowflake',
+];
+
+// Serviço avulso ou personalizado sem ícone próprio.
+export const CUSTOM_SERVICE_ICON = 'tag-outline';
 
 export const SERVICES = [
   // Dia a dia
@@ -60,8 +97,16 @@ export function getService(serviceKey) {
   return SERVICES.find((service) => service.key === serviceKey) || null;
 }
 
-export function getServicesByCategory(categoryKey) {
-  return SERVICES.filter((service) => service.category === categoryKey);
+export function getServicesByCategory(categoryKey, services = SERVICES) {
+  return services.filter((service) => service.category === categoryKey);
+}
+
+// Junta o catálogo fixo com as categorias e serviços criados pelo atendente.
+export function buildCatalog(custom = { categories: [], services: [] }) {
+  return {
+    categories: [...SERVICE_CATEGORIES, ...(custom.categories || [])],
+    services: [...SERVICES, ...(custom.services || [])],
+  };
 }
 
 export function getUnitLabel(unitInfo, quantity) {
@@ -73,13 +118,15 @@ export function getUnitLabel(unitInfo, quantity) {
 // para o item, assim uma mudança futura na tabela não altera pedidos antigos.
 export function createItemFromService(service, quantity = 1) {
   return {
-    serviceKey: service.key,
+    serviceKey: service.key || null,
     label: service.label,
+    icon: service.icon || CUSTOM_SERVICE_ICON,
     unit: service.unit,
     unitPlural: service.unitPlural,
     decimal: service.decimal,
     quantity,
     unitPrice: service.price,
+    details: [],
   };
 }
 

@@ -1,26 +1,56 @@
-import { useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { SERVICE_CATEGORIES, getServicesByCategory } from '../constants/services';
+import ServiceForm from './ServiceForm';
+import { CUSTOM_SERVICE_ICON, getServicesByCategory } from '../constants/services';
+import useCatalog from '../hooks/useCatalog';
+import { saveService } from '../storage/catalog-storage';
 import { colors } from '../theme/colors';
 import { radius, spacing, TOUCH_SIZE } from '../theme/spacing';
 import { fonts, fontSizes } from '../theme/typography';
 import { formatCurrency } from '../utils/format';
 
-// Janela com o catálogo separado por categoria. Tocar em um serviço o adiciona.
-export default function ServicePickerModal({ visible, onClose, onSelect, selectedKeys = [] }) {
-  const [category, setCategory] = useState(SERVICE_CATEGORIES[0].key);
-  const services = getServicesByCategory(category);
+// Janela com o catálogo (fixo + personalizado) separado por categoria.
+// Tocar em um serviço o adiciona. "Serviço avulso" cria um item só para este pedido,
+// com a opção de salvá-lo no catálogo. "onManage" (opcional) abre a tela do catálogo.
+export default function ServicePickerModal({ visible, onClose, onSelect, onManage, selectedKeys = [] }) {
+  const { categories, services: allServices } = useCatalog(visible);
+  const [category, setCategory] = useState(categories[0].key);
+  const [mode, setMode] = useState('list');
+  const services = getServicesByCategory(category, allServices);
+
+  useEffect(() => {
+    if (visible) setMode('list');
+  }, [visible]);
+
+  useEffect(() => {
+    if (!categories.some((item) => item.key === category)) setCategory(categories[0].key);
+  }, [categories, category]);
+
+  async function handleOneOff({ saveToCatalog, ...values }) {
+    if (!saveToCatalog) {
+      onSelect({ ...values, key: null, icon: CUSTOM_SERVICE_ICON });
+      return;
+    }
+    try {
+      const saved = await saveService({ ...values, icon: CUSTOM_SERVICE_ICON });
+      onSelect(saved);
+    } catch (error) {
+      Alert.alert('Erro ao salvar', 'Não foi possível salvar o serviço no catálogo. Tente novamente.');
+    }
+  }
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
       <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>Adicionar serviço</Text>
-            <Text style={styles.subtitle}>Escolha a categoria e toque no serviço</Text>
+            <Text style={styles.title}>{mode === 'oneoff' ? 'Serviço avulso' : 'Adicionar serviço'}</Text>
+            <Text style={styles.subtitle}>
+              {mode === 'oneoff' ? 'Para algo fora da tabela ou especial' : 'Escolha a categoria e toque no serviço'}
+            </Text>
           </View>
           <Pressable
             onPress={onClose}
@@ -33,9 +63,45 @@ export default function ServicePickerModal({ visible, onClose, onSelect, selecte
           </Pressable>
         </View>
 
+        {mode === 'oneoff' ? (
+          <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <ServiceForm
+              categories={categories}
+              initialCategory={category}
+              showSaveToggle
+              submitLabel="Adicionar"
+              onSubmit={handleOneOff}
+              onCancel={() => setMode('list')}
+            />
+          </KeyboardAvoidingView>
+        ) : (
+        <>
+        <View style={styles.quickRow}>
+          <Pressable
+            onPress={() => setMode('oneoff')}
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar serviço avulso"
+            style={({ pressed }) => [styles.quickButton, pressed && styles.rowPressed]}
+          >
+            <MaterialCommunityIcons name="lightning-bolt-outline" size={18} color={colors.brandDeep} />
+            <Text style={styles.quickText}>Serviço avulso</Text>
+          </Pressable>
+          {onManage ? (
+            <Pressable
+              onPress={onManage}
+              accessibilityRole="button"
+              accessibilityLabel="Gerenciar catálogo e categorias"
+              style={({ pressed }) => [styles.quickButton, pressed && styles.rowPressed]}
+            >
+              <MaterialCommunityIcons name="playlist-edit" size={18} color={colors.brandDeep} />
+              <Text style={styles.quickText}>Gerenciar catálogo</Text>
+            </Pressable>
+          ) : null}
+        </View>
+
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-            {SERVICE_CATEGORIES.map((item) => {
+            {categories.map((item) => {
               const selected = item.key === category;
               return (
                 <Pressable
@@ -58,6 +124,15 @@ export default function ServicePickerModal({ visible, onClose, onSelect, selecte
           keyExtractor={(item) => item.key}
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <MaterialCommunityIcons name="tag-plus-outline" size={36} color={colors.inkMuted} />
+              <Text style={styles.emptyText}>Nenhum serviço nesta categoria ainda.</Text>
+              <Pressable onPress={() => setMode('oneoff')} accessibilityRole="button" hitSlop={8}>
+                <Text style={styles.emptyLink}>Criar um serviço</Text>
+              </Pressable>
+            </View>
+          }
           renderItem={({ item }) => {
             const alreadyAdded = selectedKeys.includes(item.key);
             return (
@@ -68,11 +143,12 @@ export default function ServicePickerModal({ visible, onClose, onSelect, selecte
                 style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               >
                 <View style={styles.iconWrap}>
-                  <MaterialCommunityIcons name={item.icon} size={24} color={colors.brand} />
+                  <MaterialCommunityIcons name={item.icon || CUSTOM_SERVICE_ICON} size={24} color={colors.brand} />
                 </View>
                 <View style={styles.texts}>
                   <Text style={styles.name}>{item.label}</Text>
-                  <Text style={styles.description}>{item.description}</Text>
+                  {item.description ? <Text style={styles.description}>{item.description}</Text> : null}
+                  {item.custom ? <Text style={styles.customTag}>Personalizado</Text> : null}
                 </View>
                 <View style={styles.priceBox}>
                   <Text style={styles.price}>{formatCurrency(item.price)}</Text>
@@ -87,6 +163,8 @@ export default function ServicePickerModal({ visible, onClose, onSelect, selecte
             );
           }}
         />
+        </>
+        )}
       </SafeAreaView>
     </Modal>
   );
@@ -122,6 +200,54 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  flex: {
+    flex: 1,
+  },
+  quickRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+  },
+  quickButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: TOUCH_SIZE,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.brandBright,
+    borderStyle: 'dashed',
+    backgroundColor: colors.surface,
+  },
+  quickText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.small,
+    color: colors.brandDeep,
+  },
+  empty: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.xxl,
+  },
+  emptyText: {
+    fontFamily: fonts.body,
+    fontSize: fontSizes.body,
+    color: colors.inkSoft,
+  },
+  emptyLink: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.body,
+    color: colors.brand,
+    textDecorationLine: 'underline',
+  },
+  customTag: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSizes.caption,
+    color: colors.info,
   },
   tabs: {
     gap: spacing.sm,

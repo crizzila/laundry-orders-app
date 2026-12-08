@@ -13,6 +13,7 @@ import ClientDetailsScreen from '../screens/ClientDetailsScreen';
 import QuotesScreen from '../screens/QuotesScreen';
 import QuoteFormScreen from '../screens/QuoteFormScreen';
 import QuoteDetailsScreen from '../screens/QuoteDetailsScreen';
+import CatalogScreen from '../screens/CatalogScreen';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 
@@ -77,6 +78,7 @@ export default function AppNavigator() {
         <Stack.Screen name="QuoteForm" component={QuoteFormScreen} options={{ title: 'Novo orçamento' }} />
         <Stack.Screen name="QuoteDetails" component={QuoteDetailsScreen} options={{ title: 'Orçamento' }} />
         <Stack.Screen name="ClientDetails" component={ClientDetailsScreen} options={{ title: 'Cliente' }} />
+        <Stack.Screen name="Catalog" component={CatalogScreen} options={{ title: 'Catálogo de serviços' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

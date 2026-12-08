@@ -336,6 +336,10 @@ export default function QuoteFormScreen({ route, navigation }) {
       <ServicePickerModal
         visible={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
+        onManage={() => {
+          setIsPickerOpen(false);
+          navigation.navigate('Catalog');
+        }}
         onSelect={addFromCatalog}
         selectedKeys={form.items.map((item) => item.serviceKey).filter(Boolean)}
       />

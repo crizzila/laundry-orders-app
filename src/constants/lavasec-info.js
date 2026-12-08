@@ -12,17 +12,19 @@ export const LAVASEC_INFO = {
   // em vez de uma busca pelo endereço, que caía em casas vizinhas.
   mapsUrl: 'https://maps.app.goo.gl/QxHrgBzQjaAD2T7t6',
   // WhatsApp da loja com DDD, só números. Vazio esconde o botão.
-  whatsapp: '',
+  whatsapp: '11967518464',
+  // Chave Pix da loja (o mesmo número de celular). Usada no cartão "Copiar Pix".
+  pixKey: '11967518464',
 };
 
 // Horário de funcionamento. day: 0 = domingo ... 6 = sábado. Horas em "HH:MM".
 export const OPENING_HOURS = [
-  { day: 1, open: '08:00', close: '19:00' },
-  { day: 2, open: '08:00', close: '19:00' },
-  { day: 3, open: '08:00', close: '19:00' },
-  { day: 4, open: '08:00', close: '19:00' },
-  { day: 5, open: '08:00', close: '19:00' },
-  { day: 6, open: '08:00', close: '14:00' },
+  { day: 1, open: '09:00', close: '18:00' },
+  { day: 2, open: '09:00', close: '18:00' },
+  { day: 3, open: '09:00', close: '18:00' },
+  { day: 4, open: '09:00', close: '18:00' },
+  { day: 5, open: '09:00', close: '18:00' },
+  { day: 6, open: '09:00', close: '15:00' },
 ];
 
 const WEEKDAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];

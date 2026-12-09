@@ -38,6 +38,12 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f402ed7a-372a-4b2f-8187-645cbd5a7ecd"
+      }
+    },
+    "owner": "crizzila"
   }
 }

@@ -339,17 +339,25 @@ ANTHROPIC. Claude (Claude Opus 5.5). Ferramenta de inteligência artificial gene
 Finalidade: redação da documentação da evolução do projeto, dos novos diagramas e wireframes e da atualização deste README, a partir das decisões e dos testes do autor.
 Arquivos impactados: docs/, README.md
 
-GOOGLE. Gemini. Ferramenta de inteligência artificial generativa.
+GOOGLE. Gemini (modelo automático, versão padrão). Ferramenta de inteligência artificial generativa.
 Finalidade: esclarecimento de dúvidas conceituais durante o desenvolvimento: diferença entre testar o app no Expo Go e instalar o APK gerado pelo EAS Build, e papel do perfil "preview" no eas.json.
 Arquivos impactados: eas.json, app.json
 
-GOOGLE. Gemini. Ferramenta de inteligência artificial generativa.
+GOOGLE. Gemini (modelo automático, versão padrão). Ferramenta de inteligência artificial generativa.
 Finalidade: dúvida sobre por que a lista não mostrava o pedido atualizado ao voltar do formulário, e sobre recarregar os dados com useEffect e o evento de foco da navegação.
 Arquivos impactados: src/screens/HomeScreen.js, src/screens/OrderDetailsScreen.js
 
-GOOGLE. Gemini. Ferramenta de inteligência artificial generativa.
+GOOGLE. Gemini (modelo automático, versão padrão). Ferramenta de inteligência artificial generativa.
 Finalidade: dúvida sobre como o AsyncStorage guarda os dados (pares de chave e valor em texto) e por que os objetos precisam passar por JSON.stringify e JSON.parse.
 Arquivos impactados: src/storage/storage-client.js
+
+GOOGLE. Gemini (modelo automático, versão padrão). Ferramenta de inteligência artificial generativa.
+Finalidade: dúvida sobre por que o teclado cobria o botão de salvar no formulário, e sobre a diferença entre KeyboardAvoidingView e ScrollView para resolver isso no Android e no iOS.
+Arquivos impactados: src/screens/OrderFormScreen.js
+
+GOOGLE. Gemini (modelo automático, versão padrão). Ferramenta de inteligência artificial generativa.
+Finalidade: dúvida sobre a configuração do ícone, do ícone adaptativo do Android e da splash screen no app.json, e sobre os tamanhos de imagem recomendados para cada um.
+Arquivos impactados: app.json, assets/
 ```
 
 Ficaram a cargo do autor:

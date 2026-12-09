@@ -65,7 +65,9 @@ Leia o QR Code com o Expo Go (Android) ou com a câmera (iOS).
 
 ## Download do APK
 
-**[Baixar o APK](LINK-DO-APK-AQUI)**
+**[Baixar o APK (versão 1.0.0)](https://expo.dev/artifacts/eas/cqWRbR8c5D_84Eejn3sV9Pm9nZIWnPAu4ijdJ3kYt-0.apk)**
+
+Página do build no Expo, com o QR Code para instalar: [expo.dev/…/builds/0464077d](https://expo.dev/accounts/crizzila/projects/laundry-orders-app/builds/0464077d-178c-4478-8bcc-37af46c26f94)
 
 Para instalar no Android:
 
